@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 繁體中文 -->
+<resources>
+    <string name="app_name">藍牙雷達</string>
+    <string name="app_title">藍牙雷達</string>
+
+    <!-- 裝置清單頁 -->
+    <string name="list_subtitle">即時訊號強度 · 找到身邊的藍牙裝置</string>
+    <string name="cd_refresh">重新整理</string>
+    <string name="cd_about">關於與支援</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_restart">重新搜尋</string>
+    <string name="notice_unsupported_title">此裝置不支援藍牙</string>
+    <string name="notice_unsupported_desc">無法讀取藍牙訊號強度。</string>
+    <string name="notice_perm_title">需要「鄰近裝置」權限</string>
+    <string name="notice_perm_desc">用於掃描並讀取藍牙裝置的即時訊號強度。所有資料僅在本機處理，不會上傳。</string>
+    <string name="notice_perm_action">授予權限</string>
+    <string name="notice_bt_off_title">藍牙未開啟</string>
+    <string name="notice_bt_off_desc">開啟藍牙後，才能讀取已連線裝置的訊號強度。</string>
+    <string name="notice_bt_off_action">開啟藍牙</string>
+    <string name="list_hint">只要目標裝置已連線或已配對，就會出現在下方的清單裡。</string>
+    <string name="section_connected">已連線</string>
+    <string name="section_paired">已配對</string>
+    <string name="pill_connected">已連線</string>
+    <string name="pill_paired">已配對</string>
+    <string name="empty_title">還沒有已配對的裝置</string>
+    <string name="empty_desc">請先在系統「設定 → 藍牙」裡配對要尋找的裝置（例如藍牙耳機），再回到這裡。</string>
+    <string name="tip_title">怎麼找？</string>
+    <string name="tip_body">1. 點選一個已連線 / 已配對的裝置，進入雷達頁\n2. 緩慢走動，觀察 dBm 讀數：越接近 0 說明離得越近\n3. 開啟「提示音」，越靠近，嗶聲越快、音調越高\n注意：人體和牆壁會遮擋訊號，建議邊走邊換方向，別只看一個讀數。</string>
+    <string name="demo_entry">除錯預覽 · 進入示範模式（模擬訊號）</string>
+    <string name="unknown_device">未知裝置</string>
+    <string name="demo_device_name">示範耳機 Demo Buds</string>
+
+    <!-- 裝置類型與連線協定 -->
+    <string name="kind_classic">經典藍牙</string>
+    <string name="kind_le">BLE</string>
+    <string name="kind_dual">雙模</string>
+    <string name="kind_unknown">藍牙</string>
+    <string name="profile_audio">音訊</string>
+    <string name="profile_call">通話</string>
+    <string name="profile_le">低功耗</string>
+    <string name="profile_input">輸入裝置</string>
+    <string name="profile_audio_sink">音訊接收</string>
+
+    <!-- 雷達頁 -->
+    <string name="radar_connected_suffix"> · 已連線</string>
+    <string name="source_ble_conn">BLE 連線</string>
+    <string name="source_ble_adv">BLE 廣播</string>
+    <string name="source_classic">經典搜尋</string>
+    <string name="source_state_active">有訊號</string>
+    <string name="source_state_connecting">連線中</string>
+    <string name="source_state_searching">搜尋中</string>
+    <string name="source_state_unavailable">不可用</string>
+    <string name="source_state_idle">待機</string>
+    <string name="stat_instant">瞬時</string>
+    <string name="stat_smooth">平滑</string>
+    <string name="stat_peak">峰值</string>
+    <string name="chart_last_60s">最近 60 秒</string>
+    <string name="chart_60s_ago">60 秒前</string>
+    <string name="chart_now">現在</string>
+    <string name="chart_collecting">正在擷取訊號…</string>
+    <string name="toggle_sound">提示音</string>
+    <string name="toggle_sound_on">開 · 越近越急促</string>
+    <string name="toggle_vibrate">震動</string>
+    <string name="toggle_vibrate_on">開 · 跟隨節奏</string>
+    <string name="toggle_off">已關閉</string>
+    <string name="radar_footer">提示音固定從手機喇叭播放，不會走已連線的耳機。訊號會被身體和牆壁遮擋，請緩慢移動並多換幾個方向。</string>
+    <string name="radar_searching_label">正在搜尋訊號</string>
+    <string name="status_locked">訊號已鎖定 · %1$s</string>
+    <string name="source_desc_gatt">BLE 連線輪詢 · 每 0.5 秒</string>
+    <string name="source_desc_adv">BLE 廣播 · 即時</string>
+    <string name="source_desc_classic">經典藍牙搜尋 · 約 12 秒/輪</string>
+    <string name="status_stale">訊號暫時中斷，正在繼續搜尋…</string>
+    <string name="status_connecting">正在建立 BLE 連線…</string>
+    <string name="status_adv">正在監聽 BLE 廣播…</string>
+    <string name="status_classic">經典藍牙搜尋中，每輪約 12 秒…</string>
+    <string name="status_unavailable">讀不到這個裝置的訊號，請確認藍牙已開啟後重試</string>
+    <string name="status_searching">正在搜尋訊號…</string>
+    <string name="proximity_4">就在手邊</string>
+    <string name="proximity_3">非常近</string>
+    <string name="proximity_2">較近</string>
+    <string name="proximity_1">有點遠</string>
+    <string name="proximity_0">還很遠</string>
+    <string name="distance_over_100">100 m 以上</string>
+    <string name="distance_m">約 %1$d m</string>
+    <string name="distance_m1">約 %1$.1f m</string>
+
+    <!-- 關於頁 -->
+    <string name="about_title">關於</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_tagline">免費、無廣告、不連網的藍牙找物小工具。</string>
+    <string name="about_dev_label">開發者</string>
+    <string name="about_dev_name">Eric · 個人開發者</string>
+    <string name="about_section_support">支持開發者</string>
+    <string name="about_donate_title">打賞支持</string>
+    <string name="about_donate_sub">如果它幫你找到了東西，請我喝杯咖啡。</string>
+    <string name="about_language_title">語言</string>
+    <string name="about_share_title">分享給朋友</string>
+    <string name="about_share_sub">把下載連結傳給朋友</string>
+    <string name="about_share_text">藍牙雷達：用訊號強度找回藍牙耳機等小物件，下載：%1$s</string>
+    <string name="about_privacy_title">隱私政策</string>
+    <string name="about_privacy_sub">不收集資料、不連網</string>
+    <string name="about_copyright">© 2026 Eric · 個人獨立開發</string>
+    <string name="language_title">語言</string>
+    <string name="language_system">跟隨系統</string>
+    <string name="language_zh_hans">简体中文</string>
+    <string name="language_zh_hant">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="cancel">取消</string>
+
+    <!-- 打賞頁 -->
+    <string name="donate_title">打賞支持開發者</string>
+    <string name="donate_tagline">藍牙雷達免費、無廣告、不收集任何資料。如果它幫你找回了重要的東西，歡迎請我喝杯咖啡。</string>
+    <string name="donate_tab_wechat">微信支付</string>
+    <string name="donate_tab_alipay">支付寶</string>
+    <string name="donate_scan_wechat">開啟微信掃一掃</string>
+    <string name="donate_scan_alipay">開啟支付寶掃一掃</string>
+    <string name="donate_thanks">感謝你支持個人開發者</string>
+    <string name="donate_note">打賞完全自願，不會解鎖任何功能——所有功能本來就免費。</string>
+    <string name="donate_qr_wechat_desc">微信收款碼</string>
+    <string name="donate_qr_alipay_desc">支付寶收款碼</string>
+
+    <!-- 隱私政策 -->
+    <string name="privacy_title">隱私政策</string>
+    <string name="privacy_updated">最後更新：2026 年 12 月 31 日</string>
+    <string name="privacy_body">藍牙雷達非常重視你的隱私。本應用不申請網路權限，不會上傳、收集或分享任何個人資料。\n\n權限說明：\n• 鄰近的裝置（Android 12+）/ 位置資訊（Android 11 及以下）：系統要求用於掃描和讀取藍牙訊號強度，不會用於推斷位置。\n• 震動：用於提示音節奏的觸覺回饋。\n• 音訊播放：僅用於在手機喇叭上即時合成提示音，不錄音。\n\n本應用只在裝置本機保存「提示音 / 震動開關」和「語言」等偏好設定，解除安裝後即刪除。\n\n藍牙裝置名稱和位址僅在裝置本機記憶體中用於顯示，不會離開你的手機。</string>
+</resources>

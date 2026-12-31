@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 外圈：雷达刻度环 -->
+    <path
+        android:pathData="M54,24 A30,30 0 1,1 54,84 A30,30 0 1,1 54,24"
+        android:strokeColor="#1F4B5A"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+
+    <!-- 中圈 -->
+    <path
+        android:pathData="M54,36 A18,18 0 1,1 54,72 A18,18 0 1,1 54,36"
+        android:strokeColor="#2BB8C4"
+        android:strokeWidth="4.5"
+        android:fillColor="#00000000" />
+
+    <!-- 外圈高亮弧（右上 90°） -->
+    <path
+        android:pathData="M54,24 A30,30 0 0,1 84,54"
+        android:strokeColor="#7CF5E3"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <!-- 中心信号点 -->
+    <path
+        android:pathData="M54,46 A8,8 0 1,1 54,62 A8,8 0 1,1 54,46"
+        android:fillColor="#5CF2D6" />
+
+    <!-- 中心高光 -->
+    <path
+        android:pathData="M54,49.5 A4.5,4.5 0 1,1 54,58.5 A4.5,4.5 0 1,1 54,49.5"
+        android:fillColor="#EFFFFB" />
+</vector>

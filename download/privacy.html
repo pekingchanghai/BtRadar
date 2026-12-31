@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080F">
+<title>隐私政策 / Privacy Policy · 蓝牙雷达 BtRadar</title>
+<style>
+  :root {
+    --bg: #05080F;
+    --card: #101828;
+    --stroke: #1E2D48;
+    --text: #EAF2FF;
+    --text-2: #A9BBD4;
+    --text-3: #5D7190;
+    --accent: #37E0C8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(120% 45% at 50% 0%, rgba(55, 224, 200, 0.10) 0%, rgba(55, 224, 200, 0) 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+                 "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); }
+  html[data-lang="zh"] .only-en { display: none !important; }
+  html[data-lang="en"] .only-zh { display: none !important; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 22px 20px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+  .lang-switch { display: flex; gap: 4px; background: rgba(16, 24, 40, 0.9); border: 1px solid var(--stroke); border-radius: 999px; padding: 3px; }
+  .lang-switch button {
+    appearance: none; border: 0; background: transparent; color: var(--text-3);
+    font: inherit; font-size: 12px; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .lang-switch button.active { background: rgba(55, 224, 200, 0.14); color: var(--accent); font-weight: 600; }
+  h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.3px; }
+  .updated { margin: 6px 0 0; color: var(--text-3); font-size: 12px; }
+  .lead {
+    margin: 18px 0 0; padding: 14px 16px; border-radius: 14px;
+    background: rgba(55, 224, 200, 0.07); border: 1px solid rgba(55, 224, 200, 0.25);
+    color: var(--text-2); font-size: 14px;
+  }
+  h2 { margin: 28px 0 8px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  h2::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--accent); }
+  p, li { color: var(--text-2); font-size: 14px; }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  li b { color: var(--text); font-weight: 600; }
+  .card {
+    background: linear-gradient(180deg, rgba(22, 34, 58, 0.5), rgba(16, 24, 40, 0.85));
+    border: 1px solid var(--stroke); border-radius: 18px; padding: 4px 20px 20px; margin-top: 24px;
+  }
+  footer { margin-top: 30px; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.9; }
+  footer a { text-decoration: none; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <a class="brand" href="./index.html" style="text-decoration:none;color:inherit">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" stroke="#1E2D48" stroke-width="1.5"/>
+          <path d="M11 8.6 L15.2 12 L11 15.4 Z" fill="#37E0C8" opacity="0.9"/>
+          <circle cx="16.4" cy="7.6" r="1.9" fill="#37E0C8"/>
+        </svg>
+        <span>BtRadar</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-set-lang="zh">中文</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
+    </header>
+
+    <h1><span class="only-zh">隐私政策</span><span class="only-en">Privacy Policy</span></h1>
+    <p class="updated"><span class="only-zh">最后更新：2026 年 12 月 31 日 · 适用于 蓝牙雷达（BtRadar）v1.1.2 及后续版本</span><span class="only-en">Last updated: December 31, 2026 · Applies to Bluetooth Radar (BtRadar) v1.1.2 and later</span></p>
+
+    <p class="lead">
+      <span class="only-zh">蓝牙雷达（包名 <b>com.eric.btradar</b>）是一款在手机本地运行的蓝牙找物工具。核心原则只有一条：<b>不联网、不收集、不上传</b>。</span>
+      <span class="only-en">Bluetooth Radar (package name <b>com.eric.btradar</b>) is a Bluetooth gadget finder that runs entirely on your phone. One principle guides everything: <b>no network, no collection, no uploads</b>.</span>
+    </p>
+
+    <div class="card">
+      <h2><span class="only-zh">一、我们不收集任何个人信息</span><span class="only-en">1. We collect no personal information</span></h2>
+      <p>
+        <span class="only-zh">本应用不申请网络权限（INTERNET），不包含广告、统计、推送或崩溃上报等第三方 SDK，不会上传、出售或分享任何数据。我们无法看到你使用应用的情况，也没有账号体系。</span>
+        <span class="only-en">The app does not request network access (INTERNET) and contains no advertising, analytics, push or crash-reporting SDKs. No data is uploaded, sold or shared. There are no accounts, and we cannot see how you use the app.</span>
+      </p>
+
+      <h2><span class="only-zh">二、权限与用途</span><span class="only-en">2. Permissions and their purpose</span></h2>
+      <ul>
+        <li>
+          <span class="only-zh"><b>附近的设备（Android 12 及以上）</b>：通过 <code>BLUETOOTH_SCAN</code>（声明 <code>neverForLocation</code>，不用于推断位置）与 <code>BLUETOOTH_CONNECT</code> 列出已连接 / 已配对设备并读取信号强度（RSSI）。</span>
+          <span class="only-en"><b>Nearby devices (Android 12+)</b>: uses <code>BLUETOOTH_SCAN</code> (declared <code>neverForLocation</code>, not used to infer location) and <code>BLUETOOTH_CONNECT</code> to list connected or paired devices and read their signal strength (RSSI).</span>
+        </li>
+        <li>
+          <span class="only-zh"><b>位置信息（Android 11 及以下）</b>：仅因旧版系统要求蓝牙扫描必须授予定位权限才申请；应用不读取、不保存、不上传你的位置。</span>
+          <span class="only-en"><b>Location (Android 11 and below)</b>: requested only because older Android versions require it for Bluetooth scanning. The app never reads, stores or uploads your location.</span>
+        </li>
+        <li>
+          <span class="only-zh"><b>震动</b>：为提示音提供同节奏的触觉反馈，可在应用内关闭。</span>
+          <span class="only-en"><b>Vibration</b>: haptic feedback that follows the beep rhythm; can be turned off in the app.</span>
+        </li>
+        <li>
+          <span class="only-zh"><b>音频播放</b>：仅用 <code>AudioTrack</code> 在手机扬声器上实时合成「嘀」声，不录音、不录制麦克风。</span>
+          <span class="only-en"><b>Audio playback</b>: uses <code>AudioTrack</code> only to synthesize the beep on the phone speaker in real time. Nothing is recorded and the microphone is never used.</span>
+        </li>
+      </ul>
+
+      <h2><span class="only-zh">三、本地存储</span><span class="only-en">3. Local storage</span></h2>
+      <p>
+        <span class="only-zh">应用只在设备本地保存两项偏好设置：「提示音 / 震动开关」和「语言」。卸载应用后这些设置会一并删除。应用关闭了系统备份（<code>allowBackup=false</code>），设置不会随云备份离开手机。</span>
+        <span class="only-en">The app stores only two preferences locally on the device: the sound and vibration switches, and the language choice. They are removed when the app is uninstalled. System backup is disabled (<code>allowBackup=false</code>), so these settings never leave the phone via cloud backup.</span>
+      </p>
+
+      <h2><span class="only-zh">四、蓝牙设备信息</span><span class="only-en">4. Bluetooth device information</span></h2>
+      <p>
+        <span class="only-zh">蓝牙设备的名称、地址和信号读数只在手机内存中用于显示与测距，不会写入服务器，也不会发送给任何第三方。</span>
+        <span class="only-en">Bluetooth device names, addresses and signal readings are kept in memory on the phone for display and ranging only. They are never sent to a server or shared with anyone.</span>
+      </p>
+
+      <h2><span class="only-zh">五、打赏支持</span><span class="only-en">5. Tips</span></h2>
+      <p>
+        <span class="only-zh">应用内展示的微信支付 / 支付宝收款码由对应支付应用完成扫码支付。本应用不接入支付 SDK，不接触、不记录任何支付或账户信息。打赏完全自愿，不影响任何功能。</span>
+        <span class="only-en">WeChat Pay and Alipay QR codes shown in the app are scanned by their respective payment apps. The app embeds no payment SDK and never sees or stores payment or account information. Tips are voluntary and unlock nothing.</span>
+      </p>
+
+      <h2><span class="only-zh">六、政策更新与联系</span><span class="only-en">6. Changes and contact</span></h2>
+      <p>
+        <span class="only-zh">如果本政策有变化，会在本页面更新并标注日期。本应用不收集联系方式，如有疑问欢迎通过你获取本应用的渠道联系开发者。</span>
+        <span class="only-en">Any changes to this policy will be posted on this page with a new date. The app collects no contact details; if you have questions, reach out through the channel where you got the app.</span>
+      </p>
+    </div>
+
+    <footer>
+      <a href="./index.html"><span class="only-zh">← 返回下载页</span><span class="only-en">← Back to download page</span></a><br>
+      <span class="only-zh">© 2026 Eric · 蓝牙雷达 BtRadar</span>
+      <span class="only-en">© 2026 Eric · Bluetooth Radar BtRadar</span>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var btns = document.querySelectorAll('[data-set-lang]');
+    function apply(lang) {
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-set-lang') === lang);
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('btradar.lang'); } catch (e) {}
+    var initial = saved || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+    apply(initial === 'en' ? 'en' : 'zh');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        apply(this.getAttribute('data-set-lang'));
+        try { localStorage.setItem('btradar.lang', this.getAttribute('data-set-lang')); } catch (e) {}
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

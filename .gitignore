@@ -1,0 +1,6 @@
+# WorkBuddy 项目元数据，不随源码公开
+.workbuddy/
+.wbapp_*.genie
+
+# 安装包通过 GitHub Releases 分发，不提交二进制
+BtRadar-v*.apk

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080F">
+<title>蓝牙雷达 BtRadar · 下载 / Download</title>
+<meta name="description" content="蓝牙雷达 BtRadar：用信号强度找回已连接的蓝牙耳机等小物件。免费、无广告、不联网，支持简体中文 / 繁體中文 / English。">
+<style>
+  :root {
+    --bg: #05080F;
+    --card: #101828;
+    --card-high: #16223A;
+    --stroke: #1E2D48;
+    --text: #EAF2FF;
+    --text-2: #8DA2C0;
+    --text-3: #5D7190;
+    --accent: #37E0C8;
+    --on-accent: #04121A;
+    --warn: #FFB454;
+    --connected: #54E38E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(120% 50% at 50% 0%, rgba(55, 224, 200, 0.14) 0%, rgba(55, 224, 200, 0) 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+                 "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    line-height: 1.65;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 22px 20px 44px; }
+
+  /* 语言切换：默认中文，data-lang=en 时切英文 */
+  html[data-lang="zh"] .only-en { display: none !important; }
+  html[data-lang="en"] .only-zh { display: none !important; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 26px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; letter-spacing: 0.3px; }
+  .brand svg { flex: none; }
+  .lang-switch { display: flex; gap: 4px; background: rgba(16, 24, 40, 0.9); border: 1px solid var(--stroke); border-radius: 999px; padding: 3px; }
+  .lang-switch button {
+    appearance: none; border: 0; background: transparent; color: var(--text-3);
+    font: inherit; font-size: 12px; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .lang-switch button.active { background: rgba(55, 224, 200, 0.14); color: var(--accent); font-weight: 600; }
+
+  .hero { text-align: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent);
+    background: rgba(55, 224, 200, 0.10);
+    border: 1px solid rgba(55, 224, 200, 0.32);
+    border-radius: 999px; padding: 4px 12px;
+  }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .icon {
+    width: 92px; height: 92px; margin: 18px auto 16px; border-radius: 26px;
+    background: linear-gradient(160deg, #0E1B2E, #07101C);
+    border: 1px solid var(--stroke);
+    box-shadow: 0 0 0 1px rgba(55, 224, 200, 0.08), 0 18px 44px rgba(0, 0, 0, 0.55),
+                0 0 60px rgba(55, 224, 200, 0.10);
+    display: flex; align-items: center; justify-content: center;
+  }
+  h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.25; }
+  .sub { margin: 10px auto 0; max-width: 420px; color: var(--text-2); font-size: 14px; }
+  .meta { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+  .chip {
+    font-size: 12px; color: var(--text-2);
+    background: rgba(16, 24, 40, 0.9); border: 1px solid var(--stroke);
+    border-radius: 999px; padding: 5px 12px; white-space: nowrap;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+
+  .download {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 26px 0 0; padding: 17px 20px; border-radius: 16px;
+    background: var(--accent); color: var(--on-accent);
+    font-size: 18px; font-weight: 700; letter-spacing: 0.4px; text-decoration: none;
+    box-shadow: 0 12px 32px rgba(55, 224, 200, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .download:active { transform: scale(0.98); box-shadow: 0 6px 18px rgba(55, 224, 200, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.08) inset; }
+  .download svg { flex: none; }
+  .fine { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.7; }
+  .fine code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; color: var(--text-2); word-break: break-all;
+  }
+  .upgrade {
+    margin: 14px 0 0; padding: 10px 13px; border-radius: 12px;
+    background: rgba(255, 180, 84, 0.08); border: 1px solid rgba(255, 180, 84, 0.28);
+    color: #F3C98A; font-size: 12px; line-height: 1.65; text-align: left;
+  }
+
+  section { margin-top: 28px; }
+  .card {
+    background: linear-gradient(180deg, rgba(22, 34, 58, 0.55), rgba(16, 24, 40, 0.85));
+    border: 1px solid var(--stroke); border-radius: 20px; padding: 20px;
+  }
+  h2 {
+    margin: 0 0 14px; font-size: 16px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  h2::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+  h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+  p { margin: 0; }
+  .muted { color: var(--text-2); font-size: 13px; }
+  .card p + p { margin-top: 10px; }
+  .card a { text-decoration: none; font-size: 13px; font-weight: 600; }
+
+  /* 截图横滑 */
+  .shots { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: thin; }
+  .shot { flex: 0 0 auto; width: 186px; text-align: center; }
+  .shot img {
+    width: 100%; display: block; border-radius: 18px;
+    border: 1px solid var(--stroke); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  }
+  .shot span { display: block; margin-top: 8px; font-size: 11px; color: var(--text-3); }
+
+  /* 更新日志 */
+  .ver { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ver b { font-size: 15px; color: var(--accent); }
+  .ver span { font-size: 11px; color: var(--text-3); }
+  ul.log { margin: 10px 0 0; padding: 0; list-style: none; }
+  ul.log li { position: relative; padding-left: 16px; margin-bottom: 8px; font-size: 13px; color: var(--text-2); line-height: 1.65; }
+  ul.log li:last-child { margin-bottom: 0; }
+  ul.log li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.8; }
+  .old-ver { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--stroke); }
+  .old-ver p { margin-top: 4px; font-size: 12px; color: var(--text-3); }
+
+  /* 开发者 */
+  .dev { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    background: rgba(55, 224, 200, 0.14); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700;
+  }
+  .dev small { display: block; color: var(--text-3); font-size: 11px; }
+  .dev strong { display: block; font-size: 15px; font-weight: 600; margin-top: 1px; }
+
+  /* 分享 */
+  .share { display: flex; gap: 16px; align-items: center; }
+  .qr {
+    flex: none; width: 112px; height: 112px; padding: 8px; border-radius: 14px;
+    background: #FFFFFF; border: 1px solid var(--stroke);
+  }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .share-link {
+    display: block; margin-top: 8px; font-size: 12px; word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text-2);
+  }
+  .copy {
+    margin-top: 10px; appearance: none; cursor: pointer;
+    background: rgba(55, 224, 200, 0.12); color: var(--accent);
+    border: 1px solid rgba(55, 224, 200, 0.35); border-radius: 10px;
+    font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px;
+  }
+  .copy:active { transform: scale(0.98); }
+
+  footer { margin-top: 30px; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.9; }
+  footer a { color: var(--text-2); text-decoration: none; }
+  @media (max-width: 380px) {
+    .share { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .download, .copy { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" stroke="#1E2D48" stroke-width="1.5"/>
+          <path d="M11 8.6 L15.2 12 L11 15.4 Z" fill="#37E0C8" opacity="0.9"/>
+          <circle cx="16.4" cy="7.6" r="1.9" fill="#37E0C8"/>
+        </svg>
+        <span>BtRadar</span>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button type="button" data-set-lang="zh">中文</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="badge">
+        <i aria-hidden="true"></i>
+        <span class="only-zh">v1.1.2 · 个人开发者发布</span>
+        <span class="only-en">v1.1.2 · Indie release</span>
+      </div>
+      <div class="icon" aria-hidden="true">
+        <svg width="58" height="58" viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="25" stroke="#1E2D48" stroke-width="1.5"/>
+          <circle cx="28" cy="28" r="17" stroke="#1B8F86" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.8"/>
+          <path d="M26 21 L35 28 L26 35 Z" fill="#37E0C8" opacity="0.9"/>
+          <circle cx="38" cy="19" r="3.2" fill="#37E0C8"/>
+          <circle cx="38" cy="19" r="6.5" stroke="#37E0C8" stroke-width="1.3" opacity="0.5"/>
+          <circle cx="38" cy="19" r="10" stroke="#37E0C8" stroke-width="1.3" opacity="0.22"/>
+        </svg>
+      </div>
+      <h1>
+        <span class="only-zh">蓝牙雷达 BtRadar</span>
+        <span class="only-en">Bluetooth Radar BtRadar</span>
+      </h1>
+      <p class="sub">
+        <span class="only-zh">用信号强度找回已连接的蓝牙耳机、手环等小物件。实时 dBm、变调提示音、距离估算，支持简体中文、繁體中文与 English。</span>
+        <span class="only-en">Find connected Bluetooth earbuds, bands and other small gadgets by signal strength. Live dBm, pitch-shifting beeps and distance estimates — in Simplified Chinese, Traditional Chinese and English.</span>
+      </p>
+      <div class="meta">
+        <span class="chip"><span class="only-zh">版本 <b>v1.1.2</b></span><span class="only-en">Version <b>v1.1.2</b></span></span>
+        <span class="chip"><span class="only-zh">大小 <b>1.44 MB</b></span><span class="only-en">Size <b>1.44 MB</b></span></span>
+        <span class="chip"><span class="only-zh">系统 <b>Android 8.0+</b></span><span class="only-en">Requires <b>Android 8.0+</b></span></span>
+        <span class="chip"><span class="only-zh">语言 <b>简体 / 繁體 / English</b></span><span class="only-en">Languages <b>EN / 简体 / 繁體</b></span></span>
+      </div>
+    </section>
+
+    <a class="download" href="./BtRadar-v1.1.2.apk" download="BtRadar-v1.1.2.apk">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+      </svg>
+      <span class="only-zh">下载 APK 安装包</span>
+      <span class="only-en">Download APK</span>
+    </a>
+    <p class="fine">
+      SHA-256：<code>ce94fd99153af6d7a1de95d1b6eafc6b23d77a26923d15dd5e922610491f3a9a</code>
+    </p>
+    <p class="upgrade">
+      <span class="only-zh">从 v1.1.0 / v1.1.1 升级：可直接覆盖安装。从更早的 v1.0.0 升级：旧版使用的是测试签名（debug key），无法直接覆盖，请先卸载旧版再安装 v1.1.2（正式发布签名，后续版本均可直接升级）。</span>
+      <span class="only-en">Upgrading from v1.1.0 or v1.1.1: just install over it. From the older v1.0.0: that build used a debug key and cannot be updated in place — uninstall it first, then install v1.1.2 (release-signed, so later versions update normally).</span>
+    </p>
+
+    <section>
+      <div class="shots" aria-label="界面预览 / Screenshots">
+        <div class="shot">
+          <img src="./preview.png" alt="Radar with live signal" loading="lazy">
+          <span><span class="only-zh">雷达定位 · 实时信号</span><span class="only-en">Radar · live signal</span></span>
+        </div>
+        <div class="shot">
+          <img src="./preview_about.png" alt="About page" loading="lazy">
+          <span><span class="only-zh">关于与支持</span><span class="only-en">About and support</span></span>
+        </div>
+        <div class="shot">
+          <img src="./preview_donate.png" alt="Tip the developer" loading="lazy">
+          <span><span class="only-zh">打赏支持</span><span class="only-en">Tip the developer</span></span>
+        </div>
+        <div class="shot">
+          <img src="./preview_en.png" alt="English interface" loading="lazy">
+          <span><span class="only-zh">English 界面</span><span class="only-en">English interface</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <div class="card">
+        <h2><span class="only-zh">更新日志</span><span class="only-en">What's new</span></h2>
+        <div class="ver"><b>v1.1.2</b><span>2026-12-31</span></div>
+        <ul class="log">
+          <li class="only-zh">微信收款码中间的头像也做了马赛克处理，不再显示人像照片</li>
+          <li class="only-en">The profile photo in the middle of the WeChat payment code is now pixelated too</li>
+        </ul>
+        <div class="old-ver">
+          <div class="ver"><b>v1.1.1</b><span>2026-12-31</span></div>
+          <ul class="log">
+            <li class="only-zh">打赏页替换为真实的微信支付 / 支付宝收款码，收款人姓名已做马赛克处理</li>
+            <li class="only-en">The tip page now shows the real WeChat Pay and Alipay payment codes; the payee's name is pixelated</li>
+          </ul>
+        </div>
+        <div class="old-ver">
+          <div class="ver"><b>v1.1.0</b><span>2026-12-31</span></div>
+          <ul class="log">
+            <li class="only-zh">多语言界面：简体中文、繁體中文、English；可在「关于 → 语言」中切换，也可跟随系统语言</li>
+            <li class="only-zh">新增「关于」页：开发者信息、版本号、分享给朋友、隐私政策快捷入口</li>
+            <li class="only-zh">新增打赏支持：微信支付 / 支付宝收款码，完全自愿，不解锁任何功能</li>
+            <li class="only-zh">使用个人发布密钥正式签名（APK Signature Scheme v2 / v3），后续版本可覆盖升级</li>
+            <li class="only-zh">距离、接近度、信号源状态、设备类型等全部文案完成本地化</li>
+            <li class="only-en">Trilingual interface: Simplified Chinese, Traditional Chinese and English — switch in About → Language or follow the system</li>
+            <li class="only-en">New About page: developer info, version, share with friends and a privacy policy shortcut</li>
+            <li class="only-en">New tip jar: WeChat Pay and Alipay QR codes — completely voluntary, unlocks nothing</li>
+            <li class="only-en">Signed with a personal release key (APK Signature Scheme v2 / v3) so future versions update cleanly</li>
+            <li class="only-en">All copy localised, including distance, proximity, source status and device types</li>
+          </ul>
+        </div>
+        <div class="old-ver">
+          <div class="ver"><b>v1.0.0</b><span>2026-12-31</span></div>
+          <p>
+            <span class="only-zh">首个版本：三路 RSSI 采集（BLE 连接 / BLE 广播 / 经典搜索）、变调提示音与震动、雷达刻度盘、最近 60 秒曲线。</span>
+            <span class="only-en">First release: three RSSI sources (BLE link, BLE advertising and Classic discovery), pitch-shifting sonar with vibration, radar dial and 60-second history.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="developer">
+      <div class="card">
+        <h2><span class="only-zh">关于开发者</span><span class="only-en">About the developer</span></h2>
+        <div class="dev">
+          <div class="avatar" aria-hidden="true">E</div>
+          <div>
+            <small><span class="only-zh">个人开发者</span><span class="only-en">Indie developer</span></small>
+            <strong>Eric</strong>
+          </div>
+        </div>
+        <p class="muted">
+          <span class="only-zh">一个人完成产品设计、开发与测试。这个应用免费、无广告、不联网、不申请网络权限，也不收集任何数据。如果它帮你找回了重要的东西，欢迎在应用内「关于 → 打赏支持」请我喝杯咖啡。</span>
+          <span class="only-en">Designed, built and tested by one person. The app is free, has no ads, requests no network permission and collects no data. If it helped you find something important, treat me to a coffee via About → Tip the developer inside the app.</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="card">
+        <h2><span class="only-zh">隐私与权限</span><span class="only-en">Privacy and permissions</span></h2>
+        <p class="muted">
+          <span class="only-zh">不申请网络权限、不包含第三方 SDK、不上传任何数据。仅使用「附近的设备 / 位置信息（Android 11 及以下）」读取蓝牙信号强度，以及震动、音频播放（只用于合成提示音，不录音）。</span>
+          <span class="only-en">No network permission, no third-party SDKs, no data uploads. Permissions are only used to read Bluetooth signal strength (Nearby devices; Location on Android 11 and below), for vibration, and for audio playback to synthesize the beep (nothing is recorded).</span>
+        </p>
+        <p><a href="./privacy.html"><span class="only-zh">阅读完整隐私政策 →</span><span class="only-en">Read the full privacy policy →</span></a></p>
+      </div>
+    </section>
+
+    <section id="share">
+      <div class="card">
+        <h2><span class="only-zh">分享给朋友</span><span class="only-en">Share with friends</span></h2>
+        <div class="share">
+          <div class="qr"><img src="./qr.svg" alt="Download page QR code" width="96" height="96"></div>
+          <div style="min-width:0">
+            <p class="muted">
+              <span class="only-zh">扫一扫二维码，或复制链接发给朋友。</span>
+              <span class="only-en">Scan the QR code, or copy the link and send it to a friend.</span>
+            </p>
+            <span class="share-link" id="shareLink">https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV</span>
+            <button class="copy" type="button" id="copyBtn">
+              <span class="only-zh">复制链接</span><span class="only-en">Copy link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span class="only-zh">© 2026 Eric · 个人独立开发 · 安装包使用发布密钥签名</span>
+      <span class="only-en">© 2026 Eric · Made independently · APK signed with a release key</span>
+      <br>
+      <a href="./privacy.html"><span class="only-zh">隐私政策</span><span class="only-en">Privacy policy</span></a>
+      &nbsp;·&nbsp;
+      <a href="./BtRadar-v1.1.2.apk" download><span class="only-zh">下载 APK</span><span class="only-en">Download APK</span></a>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var langBtns = document.querySelectorAll('[data-set-lang]');
+    function apply(lang) {
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+      for (var i = 0; i < langBtns.length; i++) {
+        langBtns[i].classList.toggle('active', langBtns[i].getAttribute('data-set-lang') === lang);
+      }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('btradar.lang'); } catch (e) {}
+    var initial = saved || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+    apply(initial === 'en' ? 'en' : 'zh');
+    for (var i = 0; i < langBtns.length; i++) {
+      langBtns[i].addEventListener('click', function () {
+        var lang = this.getAttribute('data-set-lang');
+        apply(lang);
+        try { localStorage.setItem('btradar.lang', lang); } catch (e) {}
+      });
+    }
+
+    var copyBtn = document.getElementById('copyBtn');
+    var linkText = document.getElementById('shareLink').textContent.trim();
+    copyBtn.addEventListener('click', function () {
+      var btn = copyBtn;
+      function done() {
+        var zh = root.getAttribute('data-lang') !== 'en';
+        btn.textContent = zh ? '已复制' : 'Copied';
+        setTimeout(function () {
+          btn.innerHTML = '<span class="only-zh">复制链接</span><span class="only-en">Copy link</span>';
+        }, 1600);
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = linkText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(linkText).then(done, fallback);
+      } else {
+        fallback();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

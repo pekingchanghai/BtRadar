@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 默认资源：英文（其他语言未匹配时回退到英文） -->
+<resources>
+    <string name="app_name">BtRadar</string>
+    <string name="app_title">Bluetooth Radar</string>
+
+    <!-- 设备列表页 -->
+    <string name="list_subtitle">Real-time signal strength · Find nearby Bluetooth devices</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_about">About and support</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_restart">Search again</string>
+    <string name="notice_unsupported_title">This device does not support Bluetooth</string>
+    <string name="notice_unsupported_desc">Bluetooth signal strength cannot be read.</string>
+    <string name="notice_perm_title">Nearby devices permission needed</string>
+    <string name="notice_perm_desc">Used to scan and read the real-time signal strength of Bluetooth devices. All data is processed on this device and never uploaded.</string>
+    <string name="notice_perm_action">Grant permission</string>
+    <string name="notice_bt_off_title">Bluetooth is off</string>
+    <string name="notice_bt_off_desc">Turn on Bluetooth to read the signal strength of connected devices.</string>
+    <string name="notice_bt_off_action">Turn on Bluetooth</string>
+    <string name="list_hint">Any connected or paired device will appear in the list below.</string>
+    <string name="section_connected">Connected</string>
+    <string name="section_paired">Paired</string>
+    <string name="pill_connected">Connected</string>
+    <string name="pill_paired">Paired</string>
+    <string name="empty_title">No paired devices yet</string>
+    <string name="empty_desc">Pair the device you want to find (for example Bluetooth earbuds) in Settings → Bluetooth, then come back here.</string>
+    <string name="tip_title">How to find it</string>
+    <string name="tip_body">1. Tap a connected or paired device to open the radar page\n2. Walk around slowly and watch the dBm reading: the closer to 0, the closer it is\n3. Turn on Sound: the closer you get, the faster and higher the beep\nNote: your body and walls block signals. Keep moving and try different directions instead of trusting a single reading.</string>
+    <string name="demo_entry">Debug preview · Enter demo mode (simulated signal)</string>
+    <string name="unknown_device">Unknown device</string>
+    <string name="demo_device_name">Demo Buds</string>
+
+    <!-- 设备类型与连接协议 -->
+    <string name="kind_classic">Bluetooth Classic</string>
+    <string name="kind_le">BLE</string>
+    <string name="kind_dual">Dual mode</string>
+    <string name="kind_unknown">Bluetooth</string>
+    <string name="profile_audio">Audio</string>
+    <string name="profile_call">Calls</string>
+    <string name="profile_le">Low Energy</string>
+    <string name="profile_input">Input</string>
+    <string name="profile_audio_sink">Audio sink</string>
+
+    <!-- 雷达页 -->
+    <string name="radar_connected_suffix"> · Connected</string>
+    <string name="source_ble_conn">BLE link</string>
+    <string name="source_ble_adv">BLE adv</string>
+    <string name="source_classic">Classic scan</string>
+    <string name="source_state_active">Live</string>
+    <string name="source_state_connecting">Connecting</string>
+    <string name="source_state_searching">Searching</string>
+    <string name="source_state_unavailable">Unavailable</string>
+    <string name="source_state_idle">Idle</string>
+    <string name="stat_instant">Instant</string>
+    <string name="stat_smooth">Smooth</string>
+    <string name="stat_peak">Peak</string>
+    <string name="chart_last_60s">Last 60 seconds</string>
+    <string name="chart_60s_ago">60 s ago</string>
+    <string name="chart_now">Now</string>
+    <string name="chart_collecting">Collecting signal…</string>
+    <string name="toggle_sound">Sound</string>
+    <string name="toggle_sound_on">On · faster as you get closer</string>
+    <string name="toggle_vibrate">Vibrate</string>
+    <string name="toggle_vibrate_on">On · follows the beat</string>
+    <string name="toggle_off">Off</string>
+    <string name="radar_footer">Sound always plays from the phone speaker, never through connected earbuds. Signals are blocked by body and walls — move slowly and try a few directions.</string>
+    <string name="radar_searching_label">Searching for signal</string>
+    <string name="status_locked">Signal locked · %1$s</string>
+    <string name="source_desc_gatt">BLE polling every 0.5 s</string>
+    <string name="source_desc_adv">BLE advertising · real-time</string>
+    <string name="source_desc_classic">Classic scan · about 12 s per round</string>
+    <string name="status_stale">Signal lost, still searching…</string>
+    <string name="status_connecting">Establishing BLE connection…</string>
+    <string name="status_adv">Listening for BLE advertising…</string>
+    <string name="status_classic">Classic Bluetooth scan in progress, about 12 s per round…</string>
+    <string name="status_unavailable">Cannot read this device signal. Make sure Bluetooth is on and try again.</string>
+    <string name="status_searching">Searching for signal…</string>
+    <string name="proximity_4">Right beside you</string>
+    <string name="proximity_3">Very close</string>
+    <string name="proximity_2">Close</string>
+    <string name="proximity_1">A bit far</string>
+    <string name="proximity_0">Still far</string>
+    <string name="distance_over_100">over 100 m</string>
+    <string name="distance_m">~%1$d m</string>
+    <string name="distance_m1">~%1$.1f m</string>
+
+    <!-- 关于页 -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">A free, ad-free, offline tool for finding nearby Bluetooth gadgets.</string>
+    <string name="about_dev_label">Developer</string>
+    <string name="about_dev_name">Eric · Indie developer</string>
+    <string name="about_section_support">Support</string>
+    <string name="about_donate_title">Tip the developer</string>
+    <string name="about_donate_sub">If this app helped you find something, buy me a coffee.</string>
+    <string name="about_language_title">Language</string>
+    <string name="about_share_title">Share with friends</string>
+    <string name="about_share_sub">Send the download link</string>
+    <string name="about_share_text">BtRadar — find Bluetooth devices by signal strength. Download: %1$s</string>
+    <string name="about_privacy_title">Privacy policy</string>
+    <string name="about_privacy_sub">No data collected, no network access</string>
+    <string name="about_copyright">© 2026 Eric · Made independently</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_zh_hans">简体中文</string>
+    <string name="language_zh_hant">繁體中文</string>
+    <string name="language_en">English</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- 打赏页 -->
+    <string name="donate_title">Tip the developer</string>
+    <string name="donate_tagline">BtRadar is free, has no ads and collects no data. If it helped you find something important, feel free to treat me to a coffee.</string>
+    <string name="donate_tab_wechat">WeChat Pay</string>
+    <string name="donate_tab_alipay">Alipay</string>
+    <string name="donate_scan_wechat">Open WeChat and scan the QR code</string>
+    <string name="donate_scan_alipay">Open Alipay and scan the QR code</string>
+    <string name="donate_thanks">Thank you for supporting indie development</string>
+    <string name="donate_note">Tips are completely voluntary and unlock nothing — every feature is free already.</string>
+    <string name="donate_qr_wechat_desc">WeChat Pay QR code</string>
+    <string name="donate_qr_alipay_desc">Alipay QR code</string>
+
+    <!-- 隐私政策 -->
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_updated">Last updated: December 31, 2026</string>
+    <string name="privacy_body">Bluetooth Radar respects your privacy. The app does not request network access and never uploads, collects or shares any personal information.\n\nPermissions:\n• Nearby devices (Android 12+) / Location (Android 11 and below): required by the system to scan and read Bluetooth signal strength. It is never used to infer your location.\n• Vibration: haptic feedback that follows the beep rhythm.\n• Audio playback: used only to synthesize the beep on the phone speaker in real time. Nothing is recorded.\n\nOnly preferences such as the sound and vibration switches and the language choice are stored locally on the device, and they are removed when the app is uninstalled.\n\nBluetooth device names and addresses are kept in memory on this device for display only and never leave your phone.</string>
+</resources>
