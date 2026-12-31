@@ -99,7 +99,7 @@
     <string name="about_language_title">語言</string>
     <string name="about_share_title">分享給朋友</string>
     <string name="about_share_sub">把下載連結傳給朋友</string>
-    <string name="about_share_text">藍牙雷達：用訊號強度找回藍牙耳機等小物件，下載：%1$s</string>
+    <string name="about_share_text">藍牙雷達 BtRadar：用訊號強度找回藍牙耳機、手環等小物件，免費無廣告不連網。\n下載：%1$s\n鏡像：%2$s</string>
     <string name="about_privacy_title">隱私政策</string>
     <string name="about_privacy_sub">不收集資料、不連網</string>
     <string name="about_log_title">診斷日誌</string>
@@ -121,6 +121,10 @@
     <string name="donate_scan_alipay">開啟支付寶掃一掃</string>
     <string name="donate_thanks">感謝你支持個人開發者</string>
     <string name="donate_note">打賞完全自願，不會解鎖任何功能——所有功能本來就免費。</string>
+    <string name="donate_use_title">你的打賞用在哪裡</string>
+    <string name="donate_use_body">持續維護與適配新機型、購買測試用的藍牙裝置、下載頁託管。</string>
+    <string name="donate_share_tip">暫時不想打賞？把藍牙雷達分享給朋友，也是很大的支持。</string>
+    <string name="donate_share_btn">分享給朋友</string>
     <string name="donate_qr_wechat_desc">微信收款碼</string>
     <string name="donate_qr_alipay_desc">支付寶收款碼</string>
 

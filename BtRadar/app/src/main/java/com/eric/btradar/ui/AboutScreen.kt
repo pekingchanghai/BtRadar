@@ -70,7 +70,11 @@ fun AboutScreen(
     val languageTag = AppLocale.savedTag(context)
     val languageLabel = AppLocale.displayName(context, languageTag)
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
-    val shareText = stringResource(R.string.about_share_text, AppConfig.DOWNLOAD_URL)
+    val shareText = stringResource(
+        R.string.about_share_text,
+        AppConfig.DOWNLOAD_URL,
+        AppConfig.MIRROR_URL,
+    )
 
     AboutContent(
         versionName = versionName,

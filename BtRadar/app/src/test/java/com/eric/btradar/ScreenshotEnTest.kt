@@ -126,7 +126,7 @@ class ScreenshotEnTest {
         compose.setContent {
             BtRadarTheme {
                 AboutContent(
-                    versionName = "1.1.5",
+                    versionName = "1.1.6",
                     languageLabel = "English",
                     onBack = {},
                     onDonate = {},

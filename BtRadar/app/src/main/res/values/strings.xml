@@ -99,7 +99,7 @@
     <string name="about_language_title">Language</string>
     <string name="about_share_title">Share with friends</string>
     <string name="about_share_sub">Send the download link</string>
-    <string name="about_share_text">BtRadar — find Bluetooth devices by signal strength. Download: %1$s</string>
+    <string name="about_share_text">BtRadar — find Bluetooth earbuds and other small gadgets by signal strength. Free, no ads, no tracking.\nDownload: %1$s\nMirror: %2$s</string>
     <string name="about_privacy_title">Privacy policy</string>
     <string name="about_privacy_sub">No data collected, no network access</string>
     <string name="about_log_title">Diagnostic log</string>
@@ -121,6 +121,10 @@
     <string name="donate_scan_alipay">Open Alipay and scan the QR code</string>
     <string name="donate_thanks">Thank you for supporting indie development</string>
     <string name="donate_note">Tips are completely voluntary and unlock nothing — every feature is free already.</string>
+    <string name="donate_use_title">Where your tip goes</string>
+    <string name="donate_use_body">Maintenance and new-phone support, test devices, and hosting.</string>
+    <string name="donate_share_tip">Can\'t tip? Sharing BtRadar with a friend helps just as much.</string>
+    <string name="donate_share_btn">Share with friends</string>
     <string name="donate_qr_wechat_desc">WeChat Pay QR code</string>
     <string name="donate_qr_alipay_desc">Alipay QR code</string>
 

@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080F">
 <title>蓝牙雷达 BtRadar · 下载 / Download</title>
-<meta name="description" content="蓝牙雷达 BtRadar：用信号强度找回已连接的蓝牙耳机等小物件。免费、无广告、不联网，支持简体中文 / 繁體中文 / English。">
+<meta name="description" content="蓝牙雷达 BtRadar：用信号强度找回已连接的蓝牙耳机、手环等小物件。实时 dBm、变调提示音、距离估算，免费、无广告、不联网、开源，支持简体中文 / 繁體中文 / English。">
+<meta name="keywords" content="蓝牙雷达,BtRadar,找耳机,蓝牙耳机找不到,蓝牙信号强度,RSSI,Android,安卓,开源,免费,无广告,bluetooth radar,find bluetooth earbuds,bt rssi">
+<link rel="canonical" href="https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BtRadar">
+<meta property="og:title" content="蓝牙雷达 BtRadar · 用信号强度找回蓝牙耳机">
+<meta property="og:description" content="免费、无广告、不联网的安卓小工具：实时 dBm、变调提示音、距离估算，帮你找到蓝牙耳机、手环等小物件。">
+<meta property="og:url" content="https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV">
+<meta property="og:image" content="https://btradar-download.app.workbuddy.host/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"蓝牙雷达 BtRadar","alternateName":"Bluetooth Radar","operatingSystem":"Android 8.0+","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.6","fileSize":"1.6MB","downloadUrl":"https://github.com/pekingchanghai/BtRadar/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"author":{"@type":"Person","name":"Eric"},"inLanguage":["zh-CN","zh-TW","en"]}
+</script>
 <style>
   :root {
     --bg: #05080F;
@@ -167,6 +179,25 @@
     font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px;
   }
   .copy:active { transform: scale(0.98); }
+  .btn-share {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 12px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(55, 224, 200, 0.12); border: 1px solid rgba(55, 224, 200, 0.4);
+    color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .btn-share:active { transform: scale(0.98); }
+
+  /* 常见问题 */
+  details.faq { border-top: 1px dashed var(--stroke); padding: 12px 0; }
+  details.faq:first-of-type { border-top: 0; padding-top: 0; }
+  details.faq summary {
+    cursor: pointer; list-style: none; display: flex; justify-content: space-between;
+    gap: 10px; font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: "+"; color: var(--accent); font-weight: 700; flex: none; }
+  details.faq[open] summary::after { content: "\2013"; }
+  details.faq p { margin-top: 8px; color: var(--text-2); font-size: 13px; line-height: 1.7; }
 
   footer { margin-top: 30px; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.9; }
   footer a { color: var(--text-2); text-decoration: none; }
@@ -199,8 +230,8 @@
     <section class="hero">
       <div class="badge">
         <i aria-hidden="true"></i>
-        <span class="only-zh">v1.1.5 · 个人开发者发布</span>
-        <span class="only-en">v1.1.5 · Indie release</span>
+        <span class="only-zh">v1.1.6 · 个人开发者发布</span>
+        <span class="only-en">v1.1.6 · Indie release</span>
       </div>
       <div class="icon" aria-hidden="true">
         <svg width="58" height="58" viewBox="0 0 56 56" fill="none">
@@ -221,14 +252,14 @@
         <span class="only-en">Find connected Bluetooth earbuds, bands and other small gadgets by signal strength. Live dBm, pitch-shifting beeps and distance estimates — in Simplified Chinese, Traditional Chinese and English.</span>
       </p>
       <div class="meta">
-        <span class="chip"><span class="only-zh">版本 <b>v1.1.5</b></span><span class="only-en">Version <b>v1.1.5</b></span></span>
-        <span class="chip"><span class="only-zh">大小 <b>1.44 MB</b></span><span class="only-en">Size <b>1.44 MB</b></span></span>
+        <span class="chip"><span class="only-zh">版本 <b>v1.1.6</b></span><span class="only-en">Version <b>v1.1.6</b></span></span>
+        <span class="chip"><span class="only-zh">大小 <b>1.6 MB</b></span><span class="only-en">Size <b>1.6 MB</b></span></span>
         <span class="chip"><span class="only-zh">系统 <b>Android 8.0+</b></span><span class="only-en">Requires <b>Android 8.0+</b></span></span>
         <span class="chip"><span class="only-zh">语言 <b>简体 / 繁體 / English</b></span><span class="only-en">Languages <b>EN / 简体 / 繁體</b></span></span>
       </div>
     </section>
 
-    <a class="download" href="https://github.com/pekingchanghai/BtRadar/releases/latest/download/BtRadar-v1.1.5.apk">
+    <a class="download" href="https://github.com/pekingchanghai/BtRadar/releases/latest/download/BtRadar-v1.1.6.apk">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
       </svg>
@@ -236,15 +267,15 @@
       <span class="only-en">Download APK</span>
     </a>
     <p class="fine">
-      SHA-256：<code>319925e1f46063f8acc8492ca946ed71a29cba4678f27dfd7cb8eecc60775d99</code>
+      SHA-256：<code>662ab1a5404dfbd35012a74022158b8fa46bc990a66602f9e6811a755f8829f8</code>
     </p>
     <p class="fine">
       <span class="only-zh">安装包托管在 GitHub Releases，点击下载会跳转到 GitHub（<a href="https://github.com/pekingchanghai/BtRadar/releases/latest">发布页</a>）。</span>
       <span class="only-en">The APK is hosted on GitHub Releases — the button takes you to GitHub (<a href="https://github.com/pekingchanghai/BtRadar/releases/latest">release page</a>).</span>
     </p>
     <p class="upgrade">
-      <span class="only-zh">从 v1.1.0 及以上版本升级：可直接覆盖安装。从更早的 v1.0.0 升级：旧版使用的是测试签名（debug key），无法直接覆盖，请先卸载旧版再安装 v1.1.5（正式发布签名，后续版本均可直接升级）。</span>
-      <span class="only-en">Upgrading from v1.1.0 or later: just install over it. From the older v1.0.0: that build used a debug key and cannot be updated in place — uninstall it first, then install v1.1.5 (release-signed, so later versions update normally).</span>
+      <span class="only-zh">从 v1.1.0 及以上版本升级：可直接覆盖安装。从更早的 v1.0.0 升级：旧版使用的是测试签名（debug key），无法直接覆盖，请先卸载旧版再安装 v1.1.6（正式发布签名，后续版本均可直接升级）。</span>
+      <span class="only-en">Upgrading from v1.1.0 or later: just install over it. From the older v1.0.0: that build used a debug key and cannot be updated in place — uninstall it first, then install v1.1.6 (release-signed, so later versions update normally).</span>
     </p>
 
     <section>
@@ -271,13 +302,22 @@
     <section id="changelog">
       <div class="card">
         <h2><span class="only-zh">更新日志</span><span class="only-en">What's new</span></h2>
-        <div class="ver"><b>v1.1.5</b><span>2026-12-31</span></div>
+        <div class="ver"><b>v1.1.6</b><span>2026-12-31</span></div>
         <ul class="log">
+          <li class="only-zh">打赏页新增「你的打赏用在哪里」说明与「分享给朋友」按钮：不想打赏也能帮忙传播；并收紧排版，打开即可看到完整收款码与分享按钮</li>
+          <li class="only-en">Tip page now explains where tips go and adds a Share with friends button — spreading the word helps too — with tighter layout so the full QR code and share button fit on one screen</li>
+          <li class="only-zh">「分享给朋友」文案重新整理：主链接改为 GitHub Releases 最新版页面，并附上国内镜像下载页</li>
+          <li class="only-en">Rewritten share message: main link now points to the GitHub Releases latest page, with the China mirror download page included</li>
+        </ul>
+        <div class="old-ver">
+          <div class="ver"><b>v1.1.5</b><span>2026-12-31</span></div>
+          <ul class="log">
           <li class="only-zh">新增「诊断日志」（关于 → 诊断日志）：记录系统版本/权限/定位开关、蓝牙适配器状态、每个协议代理、BLE 扫描到的广播设备、GATT 连接状态码、经典搜索过程，以及每 5 秒一次的三路状态汇总和 10 秒无读数时的自动判断，可一键复制或分享，用于排查部分手机（如红米 K20 Pro 连 iQOO TWS Air）已连接却始终无信号的原因</li>
           <li class="only-en">New Diagnostic log (About → Diagnostic log): records OS/permissions/location switch, Bluetooth adapter state, every profile proxy, BLE advertisers seen, GATT status codes, classic discovery events, a 5-second status summary and an automatic 10-second no-signal hint; one-tap copy or share for troubleshooting why some phones show a connected earbud but never get a reading</li>
           <li class="only-zh">经典类型设备现在也会直接用该地址尝试一次 LE GATT 连接（结果写入日志），不再只等 BLE 广播匹配</li>
           <li class="only-en">Devices typed as classic now also try a direct LE GATT connection to their address (result logged) instead of only waiting for a BLE advertising match</li>
-        </ul>
+          </ul>
+        </div>
         <div class="old-ver">
           <div class="ver"><b>v1.1.4</b><span>2026-12-31</span></div>
           <ul class="log">
@@ -333,6 +373,57 @@
       </div>
     </section>
 
+    <section id="faq">
+      <div class="card">
+        <h2><span class="only-zh">常见问题</span><span class="only-en">FAQ</span></h2>
+        <details class="faq" open>
+          <summary><span class="only-zh">哪些蓝牙设备可以用来找？</span><span class="only-en">Which Bluetooth devices work?</span></summary>
+          <p>
+            <span class="only-zh">已连接且仍在广播 BLE（或允许建立 LE 连接）的双模耳机、音箱、手环、防丢器最稳——多数带自家 App、快连弹窗、查找耳机或固件升级功能的 TWS 耳机都属于这类；尚未连接的经典蓝牙耳机 / 音箱在配对模式下也能通过「经典搜索」测距。</span>
+            <span class="only-en">Dual-mode earbuds, speakers, bands and trackers that keep advertising BLE (or allow an LE connection) while connected work best — most TWS earbuds with a companion app, fast-pair popup, find-my-earbuds or firmware updates qualify. Unconnected Classic devices can also be ranged in pairing mode via Classic scan.</span>
+          </p>
+        </details>
+        <details class="faq">
+          <summary><span class="only-zh">为什么有的耳机显示已连接，却没有信号读数？</span><span class="only-en">Why do some connected earbuds show no signal?</span></summary>
+          <p>
+            <span class="only-zh">少数纯经典蓝牙（单模）耳机连接后既不广播 BLE、也不接受 LE 连接，系统也不向第三方应用提供已连接经典设备的 RSSI（例如 iQOO TWS Air 在非 vivo 手机上）。「关于 → 诊断日志」会记录三路信号源的尝试过程，可用来确认原因。</span>
+            <span class="only-en">A few Classic-only earbuds neither advertise BLE nor accept an LE connection once connected, and Android exposes no RSSI for connected Classic devices (e.g. iQOO TWS Air on non-vivo phones). About → Diagnostic log records all three attempts so you can see why.</span>
+          </p>
+        </details>
+        <details class="faq">
+          <summary><span class="only-zh">完全免费吗？怎么支持开发者？</span><span class="only-en">Is it really free? How can I support it?</span></summary>
+          <p>
+            <span class="only-zh">免费、无广告、无内购，所有功能一开始就全部开放。如果它帮你找回了重要的东西，可以在应用内「打赏支持」自愿请开发者喝杯咖啡（微信 / 支付宝），不解锁任何功能；把应用分享给朋友同样是最好的支持。</span>
+            <span class="only-en">Free, ad-free and no in-app purchases — every feature is open from day one. If it helped you find something important, you can tip the developer via WeChat Pay or Alipay inside the app (nothing is unlocked); sharing the app with a friend helps just as much.</span>
+          </p>
+        </details>
+        <details class="faq">
+          <summary><span class="only-zh">会不会上传隐私或录音？</span><span class="only-en">Does it upload data or record audio?</span></summary>
+          <p>
+            <span class="only-zh">应用不申请网络权限，没有第三方 SDK，不上传任何数据；提示音是实时合成的，不录音。完整说明见<a href="./privacy.html">隐私政策</a>。</span>
+            <span class="only-en">The app does not request network access, bundles no third-party SDKs and uploads nothing. The beep is synthesized in real time — nothing is recorded. See the <a href="./privacy.html">privacy policy</a>.</span>
+          </p>
+        </details>
+        <details class="faq">
+          <summary><span class="only-zh">支持哪些手机和系统？</span><span class="only-en">Which phones and Android versions are supported?</span></summary>
+          <p>
+            <span class="only-zh">Android 8.0 及以上，不限品牌；需要「附近的设备」权限（Android 11 及以下为位置权限并需开启定位）。</span>
+            <span class="only-en">Android 8.0 or newer, any brand; requires the Nearby devices permission (Location permission with location enabled on Android 11 and below).</span>
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section id="support">
+      <div class="card">
+        <h2><span class="only-zh">打赏支持</span><span class="only-en">Support the project</span></h2>
+        <p class="muted">
+          <span class="only-zh">开发、测试和下载页托管都由一个人完成。如果蓝牙雷达帮到了你，可以在应用内打赏：首页标题右侧「打赏」，或「关于 → 打赏支持」，支持微信支付 / 支付宝。打赏完全自愿，不解锁任何功能；打赏会用于持续维护与适配新机型、购买测试用的蓝牙设备以及下载页托管。</span>
+          <span class="only-en">Development, testing and hosting are handled by one person. If BtRadar helped you, you can tip inside the app: the Donate button beside the home page title, or About → Tip the developer, via WeChat Pay / Alipay. Tips are voluntary and unlock nothing; they go toward maintenance, testing new phones, Bluetooth gear to test with and hosting.</span>
+        </p>
+      </div>
+    </section>
+
     <section id="developer">
       <div class="card">
         <h2><span class="only-zh">关于开发者</span><span class="only-en">About the developer</span></h2>
@@ -375,6 +466,9 @@
             <button class="copy" type="button" id="copyBtn">
               <span class="only-zh">复制链接</span><span class="only-en">Copy link</span>
             </button>
+            <button class="btn-share" type="button" id="shareBtn" hidden>
+              <span class="only-zh">分享给朋友</span><span class="only-en">Share with friends</span>
+            </button>
           </div>
         </div>
       </div>
@@ -387,6 +481,8 @@
       <a href="./privacy.html"><span class="only-zh">隐私政策</span><span class="only-en">Privacy policy</span></a>
       &nbsp;·&nbsp;
       <a href="https://github.com/pekingchanghai/BtRadar/releases/latest"><span class="only-zh">下载 APK</span><span class="only-en">Download APK</span></a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/pekingchanghai/BtRadar"><span class="only-zh">开源仓库</span><span class="only-en">Source on GitHub</span></a>
     </footer>
   </main>
 
@@ -410,6 +506,19 @@
         var lang = this.getAttribute('data-set-lang');
         apply(lang);
         try { localStorage.setItem('btradar.lang', lang); } catch (e) {}
+      });
+    }
+
+    var shareBtn = document.getElementById('shareBtn');
+    var shareUrl = 'https://github.com/pekingchanghai/BtRadar/releases/latest';
+    if (shareBtn && navigator.share) {
+      shareBtn.hidden = false;
+      shareBtn.addEventListener('click', function () {
+        var zh = root.getAttribute('data-lang') !== 'en';
+        var text = zh
+          ? '蓝牙雷达 BtRadar：用信号强度找回蓝牙耳机、手环等小物件，免费无广告不联网。下载：' + shareUrl
+          : 'BtRadar — find Bluetooth earbuds and other small gadgets by signal strength. Free, no ads, no tracking. Download: ' + shareUrl;
+        navigator.share({ title: '蓝牙雷达 BtRadar', text: text, url: shareUrl }).catch(function () {});
       });
     }
 

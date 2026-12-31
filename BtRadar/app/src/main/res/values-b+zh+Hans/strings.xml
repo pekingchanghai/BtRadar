@@ -99,7 +99,7 @@
     <string name="about_language_title">语言</string>
     <string name="about_share_title">分享给朋友</string>
     <string name="about_share_sub">把下载链接发给朋友</string>
-    <string name="about_share_text">蓝牙雷达：用信号强度找回蓝牙耳机等小物件，下载：%1$s</string>
+    <string name="about_share_text">蓝牙雷达 BtRadar：用信号强度找回蓝牙耳机、手环等小物件，免费无广告不联网。\n下载：%1$s\n国内镜像：%2$s</string>
     <string name="about_privacy_title">隐私政策</string>
     <string name="about_privacy_sub">不收集数据、不联网</string>
     <string name="about_log_title">诊断日志</string>
@@ -121,6 +121,10 @@
     <string name="donate_scan_alipay">打开支付宝扫一扫</string>
     <string name="donate_thanks">感谢你支持个人开发者</string>
     <string name="donate_note">打赏完全自愿，不会解锁任何功能——所有功能本来就免费。</string>
+    <string name="donate_use_title">你的打赏用在哪里</string>
+    <string name="donate_use_body">持续维护与适配新机型、购买测试用的蓝牙设备、下载页托管。</string>
+    <string name="donate_share_tip">暂时不想打赏？把蓝牙雷达分享给朋友，也是很大的支持。</string>
+    <string name="donate_share_btn">分享给朋友</string>
     <string name="donate_qr_wechat_desc">微信收款码</string>
     <string name="donate_qr_alipay_desc">支付宝收款码</string>
 
