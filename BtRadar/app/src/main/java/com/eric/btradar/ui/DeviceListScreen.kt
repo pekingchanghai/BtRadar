@@ -291,7 +291,8 @@ private fun SectionHeader(title: String, count: Int) {
 @Composable
 private fun DeviceRow(device: TargetDevice, onClick: () -> Unit) {
     val isAudio = device.connectedProfiles.any {
-        it == ProfileTag.AUDIO || it == ProfileTag.CALL || it == ProfileTag.AUDIO_SINK
+        it == ProfileTag.AUDIO || it == ProfileTag.CALL || it == ProfileTag.AUDIO_SINK ||
+            it == ProfileTag.LE_AUDIO
     }
     val displayName = device.name.ifEmpty { stringResource(R.string.unknown_device) }
     val profileLabels = device.connectedProfiles.map { stringResource(it.labelRes) }

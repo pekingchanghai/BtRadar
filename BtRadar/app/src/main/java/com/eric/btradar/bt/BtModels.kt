@@ -24,6 +24,7 @@ enum class ProfileTag(@StringRes val labelRes: Int) {
     LOW_ENERGY(R.string.profile_le),
     INPUT(R.string.profile_input),
     AUDIO_SINK(R.string.profile_audio_sink),
+    LE_AUDIO(R.string.profile_le_audio),
 }
 
 /** 设备列表 / 定位页用的设备模型（name 为空表示系统没给出设备名，由界面显示「未知设备」） */

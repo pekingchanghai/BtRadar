@@ -190,7 +190,7 @@ class ScreenshotTest {
         compose.setContent {
             BtRadarTheme {
                 AboutContent(
-                    versionName = "1.1.2",
+                    versionName = "1.1.3",
                     languageLabel = "简体中文",
                     onBack = {},
                     onDonate = {},

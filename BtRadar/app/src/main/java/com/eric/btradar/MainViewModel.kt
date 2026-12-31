@@ -39,6 +39,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val sonar = Sonar(application)
     private val prefs = application.getSharedPreferences("btradar", Context.MODE_PRIVATE)
 
+    init {
+        // profile 代理是异步就绪的，连上后立刻重读一次，避免等下一轮轮询
+        repo.onProxiesChanged = { refreshDevices() }
+    }
+
     /** 演示模式状态（仅调试版可用）；非空时覆盖真实定位状态 */
     private val _demo = MutableStateFlow<LocatorState?>(null)
     private var demoJob: Job? = null
@@ -234,6 +239,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     override fun onCleared() {
         stopLocating()
         demoJob?.cancel()
+        repo.close()
         super.onCleared()
     }
 

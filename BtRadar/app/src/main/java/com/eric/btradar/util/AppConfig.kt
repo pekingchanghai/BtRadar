@@ -5,5 +5,5 @@ object AppConfig {
     const val DOWNLOAD_URL = "https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV"
 
     /** 读取不到 PackageInfo 时的版本号兜底（正常以 build.gradle.kts 的 versionName 为准） */
-    const val FALLBACK_VERSION = "1.1.2"
+    const val FALLBACK_VERSION = "1.1.3"
 }

@@ -37,6 +37,7 @@
     <string name="kind_dual">双模</string>
     <string name="kind_unknown">蓝牙</string>
     <string name="profile_audio">音频</string>
+    <string name="profile_le_audio">LE Audio</string>
     <string name="profile_call">通话</string>
     <string name="profile_le">低功耗</string>
     <string name="profile_input">输入设备</string>

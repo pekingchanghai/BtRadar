@@ -37,6 +37,7 @@
     <string name="kind_dual">Dual mode</string>
     <string name="kind_unknown">Bluetooth</string>
     <string name="profile_audio">Audio</string>
+    <string name="profile_le_audio">LE Audio</string>
     <string name="profile_call">Calls</string>
     <string name="profile_le">Low Energy</string>
     <string name="profile_input">Input</string>
