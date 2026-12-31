@@ -8,6 +8,7 @@
     <string name="list_subtitle">即時訊號強度 · 找到身邊的藍牙裝置</string>
     <string name="cd_refresh">重新整理</string>
     <string name="cd_about">關於與支援</string>
+    <string name="donate_entry">打賞</string>
     <string name="cd_back">返回</string>
     <string name="cd_restart">重新搜尋</string>
     <string name="notice_unsupported_title">此裝置不支援藍牙</string>

@@ -8,6 +8,7 @@
     <string name="list_subtitle">Real-time signal strength · Find nearby Bluetooth devices</string>
     <string name="cd_refresh">Refresh</string>
     <string name="cd_about">About and support</string>
+    <string name="donate_entry">Donate</string>
     <string name="cd_back">Back</string>
     <string name="cd_restart">Search again</string>
     <string name="notice_unsupported_title">This device does not support Bluetooth</string>

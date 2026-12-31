@@ -108,6 +108,7 @@ class ScreenshotTest {
                     onSelect = {},
                     onDemo = {},
                     onOpenAbout = {},
+                    onOpenDonate = {},
                 )
             }
         }
@@ -131,6 +132,7 @@ class ScreenshotTest {
                     onSelect = {},
                     onDemo = {},
                     onOpenAbout = {},
+                    onOpenDonate = {},
                 )
             }
         }
@@ -190,7 +192,7 @@ class ScreenshotTest {
         compose.setContent {
             BtRadarTheme {
                 AboutContent(
-                    versionName = "1.1.3",
+                    versionName = "1.1.4",
                     languageLabel = "简体中文",
                     onBack = {},
                     onDonate = {},

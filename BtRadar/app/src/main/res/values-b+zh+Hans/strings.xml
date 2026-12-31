@@ -8,6 +8,7 @@
     <string name="list_subtitle">实时信号强度 · 找到身边的蓝牙设备</string>
     <string name="cd_refresh">刷新</string>
     <string name="cd_about">关于与支持</string>
+    <string name="donate_entry">打赏</string>
     <string name="cd_back">返回</string>
     <string name="cd_restart">重新搜索</string>
     <string name="notice_unsupported_title">此设备不支持蓝牙</string>

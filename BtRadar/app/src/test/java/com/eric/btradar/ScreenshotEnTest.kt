@@ -76,6 +76,7 @@ class ScreenshotEnTest {
                     onSelect = {},
                     onDemo = {},
                     onOpenAbout = {},
+                    onOpenDonate = {},
                 )
             }
         }
@@ -125,7 +126,7 @@ class ScreenshotEnTest {
         compose.setContent {
             BtRadarTheme {
                 AboutContent(
-                    versionName = "1.1.3",
+                    versionName = "1.1.4",
                     languageLabel = "English",
                     onBack = {},
                     onDonate = {},

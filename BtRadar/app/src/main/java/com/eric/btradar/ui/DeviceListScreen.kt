@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +76,7 @@ fun DeviceListScreen(
     onRequestPermissions: () -> Unit,
     onEnableBluetooth: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenDonate: () -> Unit,
 ) {
     val context = LocalContext.current
     val devices by vm.devices.collectAsStateWithLifecycle()
@@ -106,6 +110,7 @@ fun DeviceListScreen(
         onSelect = { vm.selectDevice(it) },
         onDemo = { vm.startDemo() },
         onOpenAbout = onOpenAbout,
+        onOpenDonate = onOpenDonate,
     )
 }
 
@@ -123,6 +128,7 @@ fun DeviceListContent(
     onSelect: (TargetDevice) -> Unit,
     onDemo: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenDonate: () -> Unit = {},
 ) {
     val ready = supported && hasPerm && btOn
 
@@ -140,13 +146,27 @@ fun DeviceListContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.app_title),
-                    color = TextPrimary,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // 英文标题较长时自动缩小字号，保证「打赏」入口始终紧跟标题右侧且不被挤掉
+                    BasicText(
+                        text = stringResource(R.string.app_title),
+                        style = TextStyle(
+                            color = TextPrimary,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp,
+                        ),
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 20.sp,
+                            maxFontSize = 28.sp,
+                            stepSize = 1.sp,
+                        ),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    DonateChip(onClick = onOpenDonate)
+                }
                 Text(
                     text = stringResource(R.string.list_subtitle),
                     color = TextSecondary,
@@ -257,6 +277,37 @@ fun DeviceListContent(
                     )
                 }
             }
+        }
+    }
+}
+
+/** 首页标题右侧的打赏快捷入口（关于页里的打赏入口保留不变） */
+@Composable
+private fun DonateChip(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = Warn.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, Warn.copy(alpha = 0.40f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = AppIcons.Heart,
+                contentDescription = null,
+                tint = Warn,
+                modifier = Modifier.size(13.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = stringResource(R.string.donate_entry),
+                color = Warn,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
         }
     }
 }

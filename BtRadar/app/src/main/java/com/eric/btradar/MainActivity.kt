@@ -133,6 +133,8 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
     val selected by vm.selected.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var overlay by rememberSaveable { mutableStateOf<Overlay?>(null) }
+    // 打赏页可能是从「关于」进的，也可能是从首页标题旁的入口进的，返回时回到来的地方
+    var donateFromAbout by rememberSaveable { mutableStateOf(false) }
     val versionName = remember { readVersionName(context) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -146,7 +148,8 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
     BackHandler(enabled = overlay != null || selected != null) {
         when (overlay) {
             Overlay.ABOUT -> overlay = null
-            Overlay.DONATE, Overlay.PRIVACY -> overlay = Overlay.ABOUT
+            Overlay.DONATE -> overlay = if (donateFromAbout) Overlay.ABOUT else null
+            Overlay.PRIVACY -> overlay = Overlay.ABOUT
             null -> vm.closeRadar()
         }
     }
@@ -187,6 +190,10 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
                     }
                 },
                 onOpenAbout = { overlay = Overlay.ABOUT },
+                onOpenDonate = {
+                    donateFromAbout = false
+                    overlay = Overlay.DONATE
+                },
             )
 
             is Screen.Radar -> RadarScreen(vm = vm, device = target.device)
@@ -194,7 +201,10 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
             Screen.About -> AboutScreen(
                 versionName = versionName,
                 onBack = { overlay = null },
-                onDonate = { overlay = Overlay.DONATE },
+                onDonate = {
+                    donateFromAbout = true
+                    overlay = Overlay.DONATE
+                },
                 onPrivacy = { overlay = Overlay.PRIVACY },
                 onSelectLanguage = { tag ->
                     AppLocale.setTag(context, tag)
@@ -202,7 +212,9 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
                 },
             )
 
-            Screen.Donate -> DonateScreen(onBack = { overlay = Overlay.ABOUT })
+            Screen.Donate -> DonateScreen(
+                onBack = { overlay = if (donateFromAbout) Overlay.ABOUT else null },
+            )
 
             Screen.Privacy -> PrivacyScreen(onBack = { overlay = Overlay.ABOUT })
         }
