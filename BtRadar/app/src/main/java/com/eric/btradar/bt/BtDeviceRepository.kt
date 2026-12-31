@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.eric.btradar.util.DiagLog
 
 /**
  * 读取系统蓝牙状态与设备列表（已连接 + 已配对）。
@@ -29,6 +30,7 @@ class BtDeviceRepository(context: Context) {
     private val pending = HashSet<Int>()
     private val failed = HashSet<Int>()
     private var closed = false
+    private var lastLoggedSnapshot = ""
 
     /** 某个 profile 代理异步就绪（或断开）后回调，总是在主线程；用于让界面立刻重新读取设备列表 */
     var onProxiesChanged: (() -> Unit)? = null
@@ -109,6 +111,41 @@ class BtDeviceRepository(context: Context) {
         }
         val bondedAddresses = bonded.map { it.address }.toHashSet()
 
+        // 只在设备/连接/代理状态变化时记一次日志，避免轮询刷屏
+        val snapshot = buildString {
+            append("btEnabled=").append(isEnabled()).append(" ")
+            append("proxies=")
+            append(
+                profileSpecs.joinToString(",") { spec ->
+                    val state = when {
+                        proxies.containsKey(spec.profile) -> "ok"
+                        pending.contains(spec.profile) -> "pending"
+                        failed.contains(spec.profile) -> "failed"
+                        else -> "-"
+                    }
+                    "${profileName(spec.profile)}:$state"
+                },
+            )
+            append(" connected=")
+            append(
+                connectedLabels.entries.joinToString(";") { "${it.key}[${it.value.joinToString(",")}]" }
+                    .ifEmpty { "none" },
+            )
+            append(" bonded=").append(bondedAddresses.joinToString(",").ifEmpty { "none" })
+        }
+        if (snapshot != lastLoggedSnapshot) {
+            lastLoggedSnapshot = snapshot
+            DiagLog.i(TAG, "device state changed: $snapshot")
+            DiagLog.i(
+                TAG,
+                "devices: " + deviceByAddress.values.joinToString("; ") { d ->
+                    val labels = connectedLabels[d.address]?.joinToString(",") ?: ""
+                    "${safeName(d).ifEmpty { "?" }}(${d.address}) type=${deviceTypeName(safeType(d))}" +
+                        if (labels.isNotEmpty()) "[$labels]" else ""
+                },
+            )
+        }
+
         return deviceByAddress.values.map { d ->
             TargetDevice(
                 name = safeName(d),
@@ -130,6 +167,9 @@ class BtDeviceRepository(context: Context) {
         if (closed) return
         if (!isEnabled()) {
             // 蓝牙关闭期间拿不到代理，也不应把 profile 记为永久失败；等重新开启后再请求
+            if (failed.isNotEmpty()) {
+                DiagLog.i(TAG, "bluetooth off: reset failed proxies ${failed.map { profileName(it) }}")
+            }
             failed.clear()
             return
         }
@@ -143,8 +183,10 @@ class BtDeviceRepository(context: Context) {
                             pending.remove(profile)
                             if (proxy != null && !closed) {
                                 proxies[profile] = proxy
+                                DiagLog.i(TAG, "profile proxy ${profileName(profile)} connected")
                             } else {
                                 failed.add(profile)
+                                DiagLog.w(TAG, "profile proxy ${profileName(profile)} unavailable (proxy=${if (proxy == null) "null" else "released"})")
                             }
                             onProxiesChanged?.invoke()
                         }
@@ -154,12 +196,14 @@ class BtDeviceRepository(context: Context) {
                         mainHandler.post {
                             proxies.remove(profile)
                             pending.remove(profile)
+                            DiagLog.w(TAG, "profile proxy ${profileName(profile)} disconnected")
                             // 蓝牙开关切换等场景后允许重新请求
                             if (!closed) onProxiesChanged?.invoke()
                         }
                     }
                 }, profile)
             } catch (e: Exception) {
+                DiagLog.w(TAG, "getProfileProxy(${profileName(profile)}) threw ${e.javaClass.simpleName}: ${e.message}")
                 Log.w(TAG, "getProfileProxy failed for profile $profile", e)
                 false
             }
@@ -169,6 +213,9 @@ class BtDeviceRepository(context: Context) {
 
     /** 释放 profile 代理（ViewModel 结束时调用） */
     fun close() {
+        if (proxies.isNotEmpty() || pending.isNotEmpty()) {
+            DiagLog.i(TAG, "close repository: proxies=${proxies.keys.map { profileName(it) }} pending=${pending.map { profileName(it) }}")
+        }
         closed = true
         val bt = adapter
         for ((profile, proxy) in proxies) {
@@ -215,5 +262,24 @@ class BtDeviceRepository(context: Context) {
             BluetoothProfile.GATT to ProfileTag.LOW_ENERGY,
             BluetoothProfile.GATT_SERVER to ProfileTag.LOW_ENERGY,
         )
+
+        fun profileName(profile: Int): String = when (profile) {
+            BluetoothProfile.A2DP -> "A2DP"
+            BluetoothProfile.HEADSET -> "HEADSET"
+            BluetoothProfile.GATT -> "GATT"
+            BluetoothProfile.GATT_SERVER -> "GATT_SERVER"
+            PROFILE_HID_HOST -> "HID_HOST"
+            PROFILE_A2DP_SINK -> "A2DP_SINK"
+            PROFILE_HEADSET_CLIENT -> "HEADSET_CLIENT"
+            PROFILE_LE_AUDIO -> "LE_AUDIO"
+            else -> "PROFILE_$profile"
+        }
+
+        fun deviceTypeName(type: Int): String = when (type) {
+            BluetoothDevice.DEVICE_TYPE_CLASSIC -> "CLASSIC"
+            BluetoothDevice.DEVICE_TYPE_LE -> "LE"
+            BluetoothDevice.DEVICE_TYPE_DUAL -> "DUAL"
+            else -> "UNKNOWN($type)"
+        }
     }
 }

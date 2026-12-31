@@ -102,6 +102,8 @@
     <string name="about_share_text">藍牙雷達：用訊號強度找回藍牙耳機等小物件，下載：%1$s</string>
     <string name="about_privacy_title">隱私政策</string>
     <string name="about_privacy_sub">不收集資料、不連網</string>
+    <string name="about_log_title">診斷日誌</string>
+    <string name="about_log_sub">記錄藍牙狀態與掃描過程，用於排查無訊號問題</string>
     <string name="about_copyright">© 2026 Eric · 個人獨立開發</string>
     <string name="language_title">語言</string>
     <string name="language_system">跟隨系統</string>
@@ -126,4 +128,15 @@
     <string name="privacy_title">隱私政策</string>
     <string name="privacy_updated">最後更新：2026 年 12 月 31 日</string>
     <string name="privacy_body">藍牙雷達非常重視你的隱私。本應用不申請網路權限，不會上傳、收集或分享任何個人資料。\n\n權限說明：\n• 鄰近的裝置（Android 12+）/ 位置資訊（Android 11 及以下）：系統要求用於掃描和讀取藍牙訊號強度，不會用於推斷位置。\n• 震動：用於提示音節奏的觸覺回饋。\n• 音訊播放：僅用於在手機喇叭上即時合成提示音，不錄音。\n\n本應用只在裝置本機保存「提示音 / 震動開關」和「語言」等偏好設定，解除安裝後即刪除。\n\n藍牙裝置名稱和位址僅在裝置本機記憶體中用於顯示，不會離開你的手機。</string>
+
+    <!-- 诊断日志页 -->
+    <string name="log_title">診斷日誌</string>
+    <string name="log_hint">日誌只保存在本機，不會上傳。分享給開發者排查時，請留意其中可能包含附近藍牙裝置的名稱與位址。</string>
+    <string name="log_empty">暫無日誌。先進入一次裝置的雷達頁，再回來查看。</string>
+    <string name="log_share">分享日誌</string>
+    <string name="log_copy">複製</string>
+    <string name="log_clear">清空</string>
+    <string name="log_share_title">藍牙雷達診斷日誌</string>
+    <string name="log_copied">日誌已複製</string>
+    <string name="log_cleared">日誌已清空</string>
 </resources>

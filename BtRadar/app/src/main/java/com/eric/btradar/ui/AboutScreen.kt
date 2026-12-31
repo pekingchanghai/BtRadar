@@ -63,6 +63,7 @@ fun AboutScreen(
     onBack: () -> Unit,
     onDonate: () -> Unit,
     onPrivacy: () -> Unit,
+    onLogs: () -> Unit,
     onSelectLanguage: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -88,6 +89,7 @@ fun AboutScreen(
             }
         },
         onPrivacy = onPrivacy,
+        onLogs = onLogs,
         onLanguage = { showLanguageDialog = true },
     )
 
@@ -112,6 +114,7 @@ fun AboutContent(
     onDonate: () -> Unit,
     onShare: () -> Unit,
     onPrivacy: () -> Unit,
+    onLogs: () -> Unit,
     onLanguage: () -> Unit,
 ) {
     Column(
@@ -255,6 +258,14 @@ fun AboutContent(
                     title = stringResource(R.string.about_privacy_title),
                     subtitle = stringResource(R.string.about_privacy_sub),
                     onClick = onPrivacy,
+                )
+                GroupDivider()
+                AboutRow(
+                    icon = AppIcons.Logs,
+                    tint = Accent,
+                    title = stringResource(R.string.about_log_title),
+                    subtitle = stringResource(R.string.about_log_sub),
+                    onClick = onLogs,
                 )
             }
 

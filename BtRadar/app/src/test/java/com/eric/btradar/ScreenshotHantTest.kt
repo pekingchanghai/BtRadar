@@ -72,12 +72,13 @@ class ScreenshotHantTest {
         compose.setContent {
             BtRadarTheme {
                 AboutContent(
-                    versionName = "1.1.4",
+                    versionName = "1.1.5",
                     languageLabel = "繁體中文",
                     onBack = {},
                     onDonate = {},
                     onShare = {},
                     onPrivacy = {},
+                    onLogs = {},
                     onLanguage = {},
                 )
             }

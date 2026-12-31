@@ -3,8 +3,8 @@
 一个用来「找东西」的安卓小工具：**实时显示已连接 / 已配对蓝牙设备的信号强度（RSSI）**，
 配合「越近越急促、音调越高」的提示音和震动，帮你找到蓝牙耳机、手环、防丢器等小物件。
 
-- 版本：**v1.1.4**（versionCode 6，个人发布签名）
-- 安装包：`BtRadar-v1.1.4.apk`（约 1.51 MB，Android 8.0 及以上）
+- 版本：**v1.1.5**（versionCode 7，个人发布签名）
+- 安装包：`BtRadar-v1.1.5.apk`（约 1.57 MB，Android 8.0 及以上）
 - 下载地址（GitHub Releases）：<https://github.com/pekingchanghai/BtRadar/releases/latest>
 - 图文下载页（镜像）：<https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV>（下载按钮同样指向 GitHub Releases）
 - GitHub 仓库：<https://github.com/pekingchanghai/BtRadar>
@@ -36,12 +36,12 @@
 
 **方式 A：手机直接装**
 
-用手机浏览器打开 GitHub Releases 页 <https://github.com/pekingchanghai/BtRadar/releases/latest>，在 **Assets** 里下载 `BtRadar-v1.1.4.apk`；也可以在图文下载页 <https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV> 点「下载 APK 安装包」（会跳转到 GitHub Releases 下载）。下载后在通知栏或文件管理器里点击安装；首次安装需允许「安装未知应用」。
+用手机浏览器打开 GitHub Releases 页 <https://github.com/pekingchanghai/BtRadar/releases/latest>，在 **Assets** 里下载 `BtRadar-v1.1.5.apk`；也可以在图文下载页 <https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV> 点「下载 APK 安装包」（会跳转到 GitHub Releases 下载）。下载后在通知栏或文件管理器里点击安装；首次安装需允许「安装未知应用」。
 
 **方式 B：adb（手机开启 USB 调试）**
 
 ```bash
-adb install -r BtRadar-v1.1.4.apk
+adb install -r BtRadar-v1.1.5.apk
 ```
 
 **从旧版本升级**：v1.0.0 是测试签名（debug key），v1.1.0 起改为正式发布签名，签名不同无法覆盖安装——若还在 v1.0.0，请先卸载旧版再装；**v1.1.0 及之后的小版本（同签名）可直接覆盖升级**，无需卸载。
@@ -71,6 +71,19 @@ adb install -r BtRadar-v1.1.4.apk
 | 瞬时 / 平滑 / 峰值 | 最近一次原始读数 / 平滑值 / 本次测得的最强读数 |
 | 最近 60 秒曲线 | 平滑值随时间的变化，纵轴自动缩放 |
 
+### 排查「已连接但没有信号」：诊断日志
+
+从「关于 → 诊断日志」可以查看、复制或一键分享应用运行日志（日志只保存在本机 `filesDir/diag.log`，不联网；分享时请注意其中可能包含附近蓝牙设备的名称与地址）。日志记录：
+
+- 系统快照：厂商/型号、Android 版本、ROM 版本、蓝牙/定位权限、**系统定位开关**（Android 11 及以下 BLE 扫描与经典搜索必需）、蓝牙适配器状态与能力（是否支持 BLE、扩展广播等）；
+- 目标设备：系统缓存的经典 / LE / 双模类型、绑定状态、UUID、已连接协议；每路协议代理（A2DP / HEADSET / LE Audio / HID 等）是否就绪与当前已连接设备；
+- BLE 扫描：`startScan` 是否被接受、`onScanFailed` 错误码、扫描到的每个新广播设备（地址、名称、RSSI、可连接性，最多 40 个），以及地址 / 名称匹配计数；
+- BLE GATT：每次连接尝试的目标地址、`onConnectionStateChange` 状态码（如 133 `GATT_ERROR`）、`readRemoteRssi` 成功 / 失败 / 超时计数与连接超时；
+- 经典搜索：`startDiscovery` 返回值、`ACTION_DISCOVERY_STARTED/FINISHED`、看到的其它设备数量（最多记录 20 个）以及是否发现目标；经典类型设备还支持直接用该地址发起一次 LE GATT 探测；
+- 每 5 秒一条 `DiagTick` 汇总三路状态；10 秒仍无读数时输出一条 `DiagHint` 自动判断（无任何扫描结果 / 有广播但未匹配 / 已匹配但 GATT 未连通等）。
+
+复现后收集日志的步骤：保持设备在系统蓝牙里已连接 → 打开本应用进入该设备的雷达页，停留 15–30 秒 → 返回首页 → 右上角 ⓘ → 诊断日志 → 分享日志（或先复制）。也可以直接看「关于」页的入口。调试时 `adb logcat -s BtRadar` 也能看到同样内容。
+
 ---
 
 ## 三、多语言支持
@@ -91,7 +104,7 @@ res/values-b+zh+Hant/strings.xml    繁體中文
 
 实现要点：
 
-- 所有界面文案（含设备类型、连接协议标签、距离、接近度档位、信号源状态、隐私政策、打赏页）都在字符串资源里，代码中不再硬编码中文；三套资源键完全一致（111 个键）。
+- 所有界面文案（含设备类型、连接协议标签、距离、接近度档位、信号源状态、隐私政策、打赏页）都在字符串资源里，代码中不再硬编码中文；三套资源键完全一致（124 个键）。
 - `TargetDevice.connectedProfiles` 用 `ProfileTag` 枚举（带 `labelRes`）表达，界面按当前语言解析；设备名为空时界面显示「未知设备」。
 - 语言覆盖在 `MainActivity.attachBaseContext` 里通过 `AppLocale.wrap(base)` 完成（`createConfigurationContext`）；「跟随系统」时不覆盖，交给系统（含系统级应用语言设置）。切换语言后 `recreate()`，`rememberSaveable` 会保留当前页面（例如停在关于页看到新语言）。
 
@@ -129,19 +142,19 @@ res/values-b+zh+Hant/strings.xml    繁體中文
 - 密钥库：`BtRadar/keystore/btradar-release.jks`（PKCS12，RSA 4096，有效期约 30 年，别名 `btradar`）
 - 口令与路径：`BtRadar/keystore.properties`（已 `.gitignore`，权限 600）
 - 证书 SHA-256 指纹：`ff5d990d0113e4fe8ebacfefb493886a73a59449953f4fad7511f0211aa2ac54`（`CN=Eric, OU=Personal, O=BtRadar, C=CN`）
-- `app/build.gradle.kts` 的 `release` 构建类型读取 `keystore.properties` 并使用 `signingConfigs.release`；缺少该文件时退回 debug 签名方便本地编译。v1.1.4 的 APK 已用 v2 + v3 方案签名（`apksigner verify` 通过）。
+- `app/build.gradle.kts` 的 `release` 构建类型读取 `keystore.properties` 并使用 `signingConfigs.release`；缺少该文件时退回 debug 签名方便本地编译。v1.1.5 的 APK 已用 v2 + v3 方案签名（`apksigner verify` 通过）。
 - **务必备份** `keystore/btradar-release.jks` 与 `keystore.properties`（例如加密存到网盘 / U 盘）。丢失后将无法为 `com.eric.btradar` 发布可覆盖升级的新版本。
 
 ### 发布内容清单
 
 | 内容 | 位置 |
 | --- | --- |
-| 签名 APK | 工作区根 `BtRadar-v1.1.4.apk`（与 `BtRadar/app/build/outputs/apk/release/app-release.apk` 一致），同时上传到 GitHub Releases |
+| 签名 APK | 工作区根 `BtRadar-v1.1.5.apk`（与 `BtRadar/app/build/outputs/apk/release/app-release.apk` 一致），同时上传到 GitHub Releases |
 | GitHub 仓库 / Releases | <https://github.com/pekingchanghai/BtRadar>（公开仓库，MIT；`BtRadar-v*.apk` 不入库，只作为 Release 附件分发） |
 | GitHub Actions 持续集成 | `.github/workflows/android.yml`：每次 push / PR 自动跑 `testDebugUnitTest` 与 `assembleDebug`，上传 debug APK 与截图 artifact |
 | 下载 / 发布页（双语、更新日志、开发者介绍、分享二维码） | `download/index.html`，已发布到 <https://btradar-download.app.workbuddy.host/?sharecode=XEQ2BINTOV>；页面上的下载按钮与分享链接均指向 GitHub Releases |
 | 隐私政策（双语网页） | `download/privacy.html` → <https://btradar-download.app.workbuddy.host/privacy.html>；应用内「关于 → 隐私政策」有对应本地化文本 |
-| 界面截图（14 张，三种语言） | `screenshots/` |
+| 界面截图（15 张，三种语言） | `screenshots/` |
 | 分享二维码 | `download/qr.svg`（指向 GitHub Releases） |
 
 ### 发新版本时的步骤
@@ -151,7 +164,7 @@ res/values-b+zh+Hant/strings.xml    繁體中文
 3. 把 `app-release.apk` 复制为 `BtRadar-v<版本>.apk`（放工作区根；**不再需要**放进 `download/`）。更新 `download/index.html` 里的版本号、SHA-256、下载链接（`https://github.com/pekingchanghai/BtRadar/releases/latest/download/BtRadar-v<版本>.apk`，文件名随版本变化，务必同步改）、更新日志与二维码（二维码指向 `releases/latest`，一般无需重生成），并更新 README。
 4. 提交并推送源码到 GitHub（`git add -A && git commit -m "Release v<版本>" && git push`），等待 Actions 通过；然后创建 tag 与 Release，附上签名 APK：
    ```bash
-   gh release create v1.1.4 BtRadar-v1.1.4.apk --title "BtRadar v1.1.4" --notes-file <更新说明>
+   gh release create v1.1.5 BtRadar-v1.1.5.apk --title "BtRadar v1.1.5" --notes-file <更新说明>
    ```
    注意 `.gitignore` 已排除 `BtRadar-v*.apk`、`download/` 里的 APK，以及 `keystore/` 和 `keystore.properties`，推送前用 `git status` 确认没有密钥入库。
 5. 确认 Release 已发布后，重新发布 `download/` 镜像页（下载页链接不变，页面上的下载按钮会跳到 GitHub Releases；旧版本 APK 文件从 `download/` 删除即可）。

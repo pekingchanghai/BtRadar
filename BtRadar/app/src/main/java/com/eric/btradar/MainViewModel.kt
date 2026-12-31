@@ -16,6 +16,7 @@ import com.eric.btradar.bt.SignalSource
 import com.eric.btradar.bt.SourceStatus
 import com.eric.btradar.bt.TargetDevice
 import com.eric.btradar.bt.isFresh
+import com.eric.btradar.util.DiagLog
 import com.eric.btradar.util.SignalMath
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,6 +41,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("btradar", Context.MODE_PRIVATE)
 
     init {
+        DiagLog.init(application)
         // profile 代理是异步就绪的，连上后立刻重读一次，避免等下一轮轮询
         repo.onProxiesChanged = { refreshDevices() }
     }
@@ -77,11 +79,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectDevice(device: TargetDevice) {
         if (_selected.value?.address == device.address) return
+        DiagLog.i("VM", "selectDevice: name=\"${device.name}\" addr=${device.address} kind=${device.kind} connected=${device.connected} profiles=${device.connectedProfiles}")
         _selected.value = device
         startLocating(device)
     }
 
     fun closeRadar() {
+        DiagLog.i("VM", "closeRadar")
         demoJob?.cancel()
         demoJob = null
         _demo.value = null
@@ -92,6 +96,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** 重新开始一轮定位（清空历史、重新连接） */
     fun restartLocating() {
         val d = _selected.value ?: return
+        DiagLog.i("VM", "restartLocating addr=${d.address}")
         if (_demo.value != null) {
             startDemoLoop(d)
         } else {
@@ -101,6 +106,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Activity onStart：从后台回来时恢复定位 */
     fun onAppForeground() {
+        DiagLog.i("VM", "app foreground (selected=${_selected.value?.address ?: "none"}, locatorRunning=${locator.state.value.running})")
         val d = _selected.value ?: return
         if (_demo.value != null) {
             if (feedbackJob == null) {
@@ -116,6 +122,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Activity onStop：退到后台时停掉定位与提示音，省电 */
     fun onAppBackground() {
+        if (locator.state.value.running || _selected.value != null) DiagLog.i("VM", "app background -> stop locating")
         stopLocating()
     }
 

@@ -21,10 +21,13 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.eric.btradar.util.DiagLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /** 三路信号来源；界面上的“信号源”文案由字符串资源按当前语言提供 */
 enum class SignalSource {
@@ -108,6 +111,25 @@ class RssiLocator(context: Context) {
     private var receiverRegistered = false
     private var discoveryFailures = 0
 
+    // ---------------- 诊断日志计数（供 DiagTick / DiagHint 汇总） ----------------
+    private var diagStartAt = 0L
+    private var diagHintLogged = false
+    private var lastLoggedSource: SignalSource? = null
+    private var gattConnectAttempts = 0
+    private var gattReadRequests = 0
+    private var gattReadOk = 0
+    private var gattReadFail = 0
+    private var gattReadTimeouts = 0
+    private var gattLastCallback = "none"
+    private var classicRounds = 0
+    private var classicFoundAny = 0
+    private var classicFoundTarget = 0
+    private val classicSeen = HashMap<String, String>()
+    private val scanResultsTotal = AtomicInteger(0)
+    private val scanAddrMatches = AtomicInteger(0)
+    private val scanNameMatches = AtomicInteger(0)
+    private val scanSeen = ConcurrentHashMap<String, String>()
+
     fun start(device: TargetDevice) {
         stop()
         target = device
@@ -117,21 +139,49 @@ class RssiLocator(context: Context) {
         gattFailures = 0
         discoveryFailures = 0
         bleDevice = null
+        diagStartAt = SystemClock.elapsedRealtime()
+        diagHintLogged = false
+        lastLoggedSource = null
+        gattConnectAttempts = 0
+        gattReadRequests = 0
+        gattReadOk = 0
+        gattReadFail = 0
+        gattReadTimeouts = 0
+        gattLastCallback = "none"
+        classicRounds = 0
+        classicFoundAny = 0
+        classicFoundTarget = 0
+        classicSeen.clear()
+        scanSeen.clear()
+        scanResultsTotal.set(0)
+        scanAddrMatches.set(0)
+        scanNameMatches.set(0)
         _state.value = LocatorState(device = device, running = true)
 
-        val bleScanning = startAdvScan()
-        if (device.kind == DeviceKind.CLASSIC) {
-            // 系统只缓存了经典类型：先等 BLE 广播（地址或名称匹配）发现它的 LE 入口，再建立 GATT
-            _state.update {
-                it.copy(gattStatus = if (bleScanning) SourceStatus.SEARCHING else SourceStatus.UNAVAILABLE)
-            }
-        } else {
-            startGatt()
-        }
+        DiagLog.i(TAG, "===== start locating =====")
+        DiagLog.i(
+            TAG,
+            "target: name=\"${device.name}\" addr=${device.address} kind=${device.kind} bonded=${device.bonded} " +
+                "connectedProfiles=${device.connectedProfiles}",
+        )
+        logTargetDetails(device)
+
+        startDiagTick()
+        startAdvScan()
+        // 经典类型也直接尝试用该地址发起 LE GATT（双模耳机的 BLE 地址可能与经典地址相同），失败状态会记入日志
+        startGatt()
         main.postDelayed(classicFallback, CLASSIC_FALLBACK_DELAY_MS)
     }
 
     fun stop() {
+        if (running || gatt != null || scanStarted || classicStarted) {
+            val elapsed = if (diagStartAt != 0L) (SystemClock.elapsedRealtime() - diagStartAt) / 1000 else 0
+            DiagLog.i(
+                TAG,
+                "stop locating: elapsed=${elapsed}s gatt=${_state.value.gattStatus} adv=${_state.value.advStatus} " +
+                    "classic=${_state.value.classicStatus} source=${_state.value.activeSource}",
+            )
+        }
         running = false
         main.removeCallbacksAndMessages(null)
         stopAdvScan()
@@ -149,6 +199,11 @@ class RssiLocator(context: Context) {
 
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+            DiagLog.i(
+                TAG,
+                "GATT onConnectionStateChange addr=${safeDeviceAddress(g)} status=$status(${gattStatusName(status)}) " +
+                    "newState=${profileStateName(newState)}",
+            )
             main.post { handleGattState(g, status, newState) }
         }
 
@@ -158,7 +213,14 @@ class RssiLocator(context: Context) {
                 readPending = false
                 main.removeCallbacks(readTimeout)
                 if (status == BluetoothGatt.GATT_SUCCESS) {
+                    gattReadOk++
+                    if (gattReadOk == 1 || gattReadOk % 40 == 0) {
+                        DiagLog.i(TAG, "GATT readRemoteRssi ok #$gattReadOk: rssi=$rssi dBm (fail=$gattReadFail timeout=$gattReadTimeouts)")
+                    }
                     onReading(SignalSource.BLE_GATT, rssi)
+                } else {
+                    gattReadFail++
+                    DiagLog.w(TAG, "GATT readRemoteRssi failed status=$status(${gattStatusName(status)}) rssi=$rssi (ok=$gattReadOk fail=$gattReadFail)")
                 }
                 scheduleRead(READ_INTERVAL_MS)
             }
@@ -167,6 +229,7 @@ class RssiLocator(context: Context) {
 
     private val gattTimeout = Runnable {
         if (!running || gattConnected) return@Runnable
+        DiagLog.w(TAG, "GATT connect timeout ${GATT_CONNECT_TIMEOUT_MS}ms (attempts=$gattConnectAttempts, failures=$gattFailures)")
         Log.w(TAG, "GATT connect timeout")
         closeGatt()
         handleGattLost()
@@ -180,12 +243,17 @@ class RssiLocator(context: Context) {
         if (!running || !gattConnected) return@Runnable
         val g = gatt ?: return@Runnable
         if (readPending) return@Runnable
+        gattReadRequests++
         val ok = try {
             g.readRemoteRssi()
         } catch (e: Exception) {
+            if (gattReadRequests <= 3) DiagLog.w(TAG, "readRemoteRssi threw ${e.javaClass.simpleName}: ${e.message}")
             false
         }
         if (!ok) {
+            if (gattReadRequests <= 3 || gattReadRequests % 25 == 0) {
+                DiagLog.w(TAG, "readRemoteRssi returned false (request #$gattReadRequests, ok=$gattReadOk fail=$gattReadFail)")
+            }
             scheduleRead(800L)
         } else {
             readPending = true
@@ -198,7 +266,103 @@ class RssiLocator(context: Context) {
         // 个别机型偶尔丢失 onReadRemoteRssi 回调，超时后继续下一轮，避免卡死
         if (!readPending) return@Runnable
         readPending = false
+        gattReadTimeouts++
+        if (gattReadTimeouts <= 3 || gattReadTimeouts % 20 == 0) {
+            DiagLog.w(TAG, "GATT readRemoteRssi callback timeout #$gattReadTimeouts (ok=$gattReadOk fail=$gattReadFail)")
+        }
         scheduleRead(200L)
+    }
+
+    /** 每 5 秒汇总一次三路状态与计数，日志里能直接看到“扫描在跑但没有结果”还是“收不到任何广播” */
+    private val diagTick = object : Runnable {
+        override fun run() {
+            if (!running) return
+            val elapsedMs = SystemClock.elapsedRealtime() - diagStartAt
+            val st = _state.value
+            DiagLog.i(
+                "DiagTick",
+                "t=${elapsedMs / 1000}s gatt=${st.gattStatus}[attempts=$gattConnectAttempts req=$gattReadRequests ok=$gattReadOk " +
+                    "fail=$gattReadFail timeout=$gattReadTimeouts lastCallback=$gattLastCallback] " +
+                    "adv=${st.advStatus}[results=${scanResultsTotal.get()} unique=${scanSeen.size} " +
+                    "addrMatch=${scanAddrMatches.get()} nameMatch=${scanNameMatches.get()}] " +
+                    "classic=${st.classicStatus}[rounds=$classicRounds foundAny=$classicFoundAny " +
+                    "foundTarget=$classicFoundTarget failures=$discoveryFailures isDiscovering=${safeIsDiscovering()}] " +
+                    "lastReadingAgo=${if (lastReadingAt == 0L) "never" else "${SystemClock.elapsedRealtime() - lastReadingAt}ms"} " +
+                    "source=${st.activeSource}",
+            )
+            if (!diagHintLogged && elapsedMs >= DIAG_HINT_AFTER_MS && lastReadingAt == 0L) {
+                diagHintLogged = true
+                DiagLog.w("DiagHint", buildHint())
+            }
+            main.postDelayed(this, DIAG_TICK_MS)
+        }
+    }
+
+    private fun startDiagTick() {
+        main.removeCallbacks(diagTick)
+        main.postDelayed(diagTick, DIAG_TICK_MS)
+    }
+
+    /** [DIAG_HINT_AFTER_MS] 内仍无读数时，按计数给出自动判断，便于直接从日志定位该查哪一类原因 */
+    private fun buildHint(): String {
+        val st = _state.value
+        val results = scanResultsTotal.get()
+        val parts = ArrayList<String>()
+        parts.add("${DIAG_HINT_AFTER_MS / 1000} 秒内没有任何 RSSI 读数（gatt=${st.gattStatus}, adv=${st.advStatus}, classic=${st.classicStatus}）")
+        if (results == 0 && classicFoundAny == 0) {
+            parts.add("BLE 扫描与经典搜索都没有发现任何设备：优先检查系统定位开关/定位权限（Android 11 及以下必需）、附近设备权限、系统是否限制扫描")
+        } else if (results > 0 && scanAddrMatches.get() == 0 && scanNameMatches.get() == 0) {
+            parts.add(
+                "BLE 扫描能收到 $results 个广播（${scanSeen.size} 个不同设备）但地址/名称都没有匹配到目标：" +
+                    "目标设备很可能没有在广播 BLE，或广播名称与系统记录不一致（对照上方 BLE-adv scan result 列表）",
+            )
+        } else if (scanAddrMatches.get() + scanNameMatches.get() > 0) {
+            parts.add("BLE 广播已匹配到目标但还没有读数：检查上方 GATT 连接的状态码")
+        }
+        if (classicFoundAny > 0 && classicFoundTarget == 0) {
+            parts.add("经典搜索能发现 $classicFoundAny 个其它设备但从未发现目标：已连接的经典设备通常不响应 inquiry（不可发现）")
+        }
+        if (discoveryFailures > 0) {
+            parts.add("startDiscovery 已失败 $discoveryFailures 次：可能缺少定位权限/定位开关关闭/系统限制")
+        }
+        parts.add(
+            "GATT: attempts=$gattConnectAttempts req=$gattReadRequests ok=$gattReadOk fail=$gattReadFail " +
+                "timeout=$gattReadTimeouts lastCallback=$gattLastCallback",
+        )
+        return parts.joinToString("；")
+    }
+
+    private fun logTargetDetails(device: TargetDevice) {
+        val adapter = manager?.adapter
+        if (adapter == null) {
+            DiagLog.w(TAG, "adapter=null; cannot inspect target BluetoothDevice")
+            return
+        }
+        val adapterState = runCatching { adapter.state }.getOrNull()
+        DiagLog.i(
+            TAG,
+            "adapter: state=${adapterState?.let { adapterStateName(it) }} " +
+                "enabled=${runCatching { adapter.isEnabled }.getOrNull()} " +
+                "discovering=${runCatching { adapter.isDiscovering }.getOrNull()} " +
+                "name=\"${runCatching { adapter.name }.getOrNull().orEmpty()}\"",
+        )
+        try {
+            val d = adapter.getRemoteDevice(device.address)
+            val uuids = runCatching { d.uuids?.joinToString(",") { it.uuid.toString().take(8) } }.getOrNull()
+            DiagLog.i(
+                TAG,
+                "remote device: type=${d.type}(${deviceTypeName(d.type)}) bondState=${d.bondState}(${bondStateName(d.bondState)}) " +
+                    "uuids=[${uuids.orEmpty()}]",
+            )
+        } catch (e: Exception) {
+            DiagLog.w(TAG, "inspect remote device failed: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    private fun safeIsDiscovering(): Any? = try {
+        manager?.adapter?.isDiscovering
+    } catch (_: Exception) {
+        null
     }
 
     private fun startGatt() {
@@ -206,16 +370,30 @@ class RssiLocator(context: Context) {
         if (!running || gatt != null) return
         val adapter = manager?.adapter
         if (adapter == null) {
+            DiagLog.w(TAG, "startGatt: adapter=null -> UNAVAILABLE")
             _state.update { it.copy(gattStatus = SourceStatus.UNAVAILABLE) }
             return
         }
-        val remote: BluetoothDevice = bleDevice ?: if (dev.kind == DeviceKind.CLASSIC) {
-            // 纯经典设备还没有 BLE 线索：保持「搜索中」，等广播匹配到再连（见 handleBleDeviceFound）
-            _state.update { it.copy(gattStatus = SourceStatus.SEARCHING) }
-            return
-        } else {
+        val fromAdv = bleDevice != null
+        val remote: BluetoothDevice = bleDevice ?: try {
             adapter.getRemoteDevice(dev.address)
+        } catch (e: Exception) {
+            DiagLog.w(TAG, "startGatt: getRemoteDevice(${dev.address}) threw ${e.javaClass.simpleName}: ${e.message}")
+            gattFailures = MAX_GATT_ATTEMPTS
+            _state.update { it.copy(gattStatus = SourceStatus.UNAVAILABLE) }
+            return
         }
+        val source = when {
+            fromAdv -> "BLE adv matched device"
+            dev.kind == DeviceKind.CLASSIC -> "direct classic address (LE probe)"
+            else -> "target device address"
+        }
+        gattConnectAttempts++
+        gattLastCallback = "none"
+        DiagLog.i(
+            TAG,
+            "GATT connect #$gattConnectAttempts -> addr=${remote.address} source=[$source] transport=LE timeout=${GATT_CONNECT_TIMEOUT_MS}ms",
+        )
         _state.update { it.copy(gattStatus = SourceStatus.CONNECTING) }
         val g = try {
             // 带 transport 参数的重载在 API 37 被标记为 deprecated，但仍全版本可用；
@@ -223,10 +401,12 @@ class RssiLocator(context: Context) {
             @Suppress("DEPRECATION")
             remote.connectGatt(app, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
         } catch (e: Exception) {
+            DiagLog.w(TAG, "connectGatt threw ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "connectGatt failed", e)
             null
         }
         if (g == null) {
+            DiagLog.w(TAG, "connectGatt returned null -> UNAVAILABLE (attempt #$gattConnectAttempts)")
             gattFailures = MAX_GATT_ATTEMPTS
             _state.update { it.copy(gattStatus = SourceStatus.UNAVAILABLE) }
             return
@@ -238,6 +418,11 @@ class RssiLocator(context: Context) {
 
     private fun handleGattState(g: BluetoothGatt, status: Int, newState: Int) {
         if (g !== gatt) {
+            DiagLog.w(
+                TAG,
+                "ignoring GATT callback from stale connection addr=${safeDeviceAddress(g)} " +
+                    "status=$status(${gattStatusName(status)}) newState=${profileStateName(newState)}",
+            )
             // 属于已经关闭的旧连接，直接释放
             try {
                 g.close()
@@ -245,6 +430,7 @@ class RssiLocator(context: Context) {
             }
             return
         }
+        gattLastCallback = "status=$status(${gattStatusName(status)}) state=${profileStateName(newState)}"
         when (newState) {
             BluetoothProfile.STATE_CONNECTED -> {
                 main.removeCallbacks(gattTimeout)
@@ -253,14 +439,25 @@ class RssiLocator(context: Context) {
                 gattEverConnected = true
                 gattFailures = 0
                 readPending = false
+                DiagLog.i(
+                    TAG,
+                    "GATT connected addr=${safeDeviceAddress(g)} status=$status(${gattStatusName(status)}) (attempt #$gattConnectAttempts)",
+                )
                 _state.update { it.copy(gattStatus = SourceStatus.ACTIVE) }
                 scheduleRead(0L)
             }
 
             BluetoothProfile.STATE_DISCONNECTED -> {
+                DiagLog.w(
+                    TAG,
+                    "GATT disconnected addr=${safeDeviceAddress(g)} status=$status(${gattStatusName(status)}) " +
+                        "everConnected=$gattEverConnected failures=$gattFailures",
+                )
                 closeGatt()
                 if (running) handleGattLost()
             }
+
+            else -> DiagLog.i(TAG, "GATT state=${profileStateName(newState)} status=$status(${gattStatusName(status)})")
         }
     }
 
@@ -268,8 +465,11 @@ class RssiLocator(context: Context) {
         if (!running) return
         gattFailures++
         if (!gattEverConnected && gattFailures >= MAX_GATT_ATTEMPTS) {
+            gattLastCallback = "gave up after $gattFailures attempts"
+            DiagLog.w(TAG, "GATT giving up after $gattFailures failed attempts -> UNAVAILABLE")
             _state.update { it.copy(gattStatus = SourceStatus.UNAVAILABLE) }
         } else {
+            DiagLog.i(TAG, "GATT retry in ${GATT_RETRY_DELAY_MS}ms (failure #$gattFailures/$MAX_GATT_ATTEMPTS, everConnected=$gattEverConnected)")
             _state.update { it.copy(gattStatus = SourceStatus.SEARCHING) }
             main.removeCallbacks(gattRetry)
             main.postDelayed(gattRetry, GATT_RETRY_DELAY_MS)
@@ -287,6 +487,7 @@ class RssiLocator(context: Context) {
         main.removeCallbacks(readTick)
         main.removeCallbacks(readTimeout)
         val g = gatt
+        if (g != null) DiagLog.i(TAG, "closeGatt addr=${safeDeviceAddress(g)} connected=$gattConnected")
         gatt = null
         gattConnected = false
         readPending = false
@@ -308,10 +509,22 @@ class RssiLocator(context: Context) {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val dev = result.device ?: return
             val t = target ?: return
+            val name = advertisedName(result)
             val exactAddress = dev.address.equals(t.address, ignoreCase = true)
             // 双模耳机的 BLE 地址有时与经典地址不同，退而按广播名称匹配
-            val sameName = !exactAddress && nameEquals(advertisedName(result), t.name)
+            val sameName = !exactAddress && nameEquals(name, t.name)
+            scanResultsTotal.incrementAndGet()
+            logAdvertiser(dev.address, name, result)
+            if (exactAddress) scanAddrMatches.incrementAndGet()
+            if (sameName) scanNameMatches.incrementAndGet()
             if (!exactAddress && !sameName) return
+            if (scanAddrMatches.get() + scanNameMatches.get() <= 2) {
+                DiagLog.i(
+                    TAG,
+                    "BLE adv matched by ${if (exactAddress) "address" else "name"}: addr=${dev.address} " +
+                        "name=\"${name.orEmpty()}\" rssi=${result.rssi} target=${t.address}/${t.name}",
+                )
+            }
             val rssi = result.rssi
             main.post {
                 if (!running) return@post
@@ -321,25 +534,62 @@ class RssiLocator(context: Context) {
         }
 
         override fun onScanFailed(errorCode: Int) {
+            DiagLog.w(TAG, "BLE scan onScanFailed errorCode=$errorCode(${scanFailureName(errorCode)})")
             Log.w(TAG, "BLE scan failed: $errorCode")
             main.post {
                 if (!running) return@post
                 if (errorCode != SCAN_FAILED_ALREADY_STARTED) {
                     scanStarted = false
                     _state.update { it.copy(advStatus = SourceStatus.UNAVAILABLE) }
+                    DiagLog.w(TAG, "BLE scan marked UNAVAILABLE due to errorCode=$errorCode")
+                } else {
+                    DiagLog.i(TAG, "BLE scan ALREADY_STARTED ignored, state unchanged")
                 }
+            }
+        }
+    }
+
+    /** 每个新出现的广播设备记录一次（最多 [MAX_LOGGED_ADVERTISERS] 个），用于判断目标是否在广播、名称是否不同 */
+    private fun logAdvertiser(address: String, name: String?, result: ScanResult) {
+        val prev = scanSeen.putIfAbsent(address, name.orEmpty())
+        if (prev == null) {
+            val idx = scanSeen.size
+            if (idx <= MAX_LOGGED_ADVERTISERS) {
+                DiagLog.i(
+                    "BLE-adv",
+                    "scan result #$idx addr=$address rssi=${result.rssi} name=\"${name.orEmpty()}\" " +
+                        "connectable=${runCatching { result.isConnectable }.getOrNull()} " +
+                        "txPower=${runCatching { result.txPower }.getOrNull()}",
+                )
+            } else if (idx == MAX_LOGGED_ADVERTISERS + 1) {
+                DiagLog.i("BLE-adv", "further advertisers suppressed (cap=$MAX_LOGGED_ADVERTISERS)")
+            }
+        } else if (prev.isEmpty() && !name.isNullOrEmpty()) {
+            // 某些设备第一次扫描响应里没有名字，后续广播才带上
+            if (scanSeen.replace(address, prev, name)) {
+                DiagLog.i("BLE-adv", "advertiser name update addr=$address name=\"$name\"")
             }
         }
     }
 
     private fun startAdvScan(): Boolean {
         val adapter = manager?.adapter
+        if (adapter == null) {
+            DiagLog.w(TAG, "startAdvScan: adapter=null -> UNAVAILABLE")
+            _state.update { it.copy(advStatus = SourceStatus.UNAVAILABLE) }
+            return false
+        }
         val sc: BluetoothLeScanner? = try {
-            adapter?.bluetoothLeScanner
+            adapter.bluetoothLeScanner
         } catch (e: Exception) {
+            DiagLog.w(TAG, "startAdvScan: get bluetoothLeScanner threw ${e.javaClass.simpleName}: ${e.message}")
             null
         }
         if (sc == null) {
+            DiagLog.w(
+                TAG,
+                "startAdvScan: bluetoothLeScanner=null (adapterEnabled=${runCatching { adapter.isEnabled }.getOrNull()}) -> UNAVAILABLE",
+            )
             _state.update { it.copy(advStatus = SourceStatus.UNAVAILABLE) }
             return false
         }
@@ -347,14 +597,25 @@ class RssiLocator(context: Context) {
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .setReportDelay(0L)
             .build()
+        scanSeen.clear()
+        scanResultsTotal.set(0)
+        scanAddrMatches.set(0)
+        scanNameMatches.set(0)
+        DiagLog.i(
+            TAG,
+            "BLE startScan: mode=LOW_LATENCY reportDelay=0 filter=none targetAddr=${target?.address} " +
+                "targetName=\"${target?.name.orEmpty()}\"",
+        )
         return try {
             // 不设过滤器，自行按地址 / 名称匹配：避免设备使用可解析私有地址或 LE 地址与经典地址不同时漏掉
             sc.startScan(null, settings, scanCallback)
             scanner = sc
             scanStarted = true
+            DiagLog.i(TAG, "BLE startScan accepted (no exception)")
             _state.update { it.copy(advStatus = SourceStatus.SEARCHING) }
             true
         } catch (e: Exception) {
+            DiagLog.w(TAG, "BLE startScan threw ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "startScan failed", e)
             scanStarted = false
             scanner = null
@@ -372,8 +633,19 @@ class RssiLocator(context: Context) {
             else -> false
         }
         if (!accept) return
+        DiagLog.i(
+            TAG,
+            "BLE match accepted: addr=${dev.address} via=${if (exactAddress) "address" else "name"} " +
+                "previous=${cur?.address ?: "none"} -> use for GATT",
+        )
         bleDevice = dev
-        if (gatt == null && gattFailures < MAX_GATT_ATTEMPTS) startGatt()
+        // 有新线索时重新给 GATT 机会
+        gattFailures = 0
+        if (gatt != null && !gattConnected) {
+            DiagLog.i(TAG, "GATT was connecting to previous address; switching to ${dev.address}")
+            closeGatt()
+        }
+        if (gatt == null) startGatt()
     }
 
     private fun advertisedName(result: ScanResult): String? {
@@ -396,6 +668,7 @@ class RssiLocator(context: Context) {
         val sc = scanner
         scanner = null
         if (sc != null && scanStarted) {
+            DiagLog.i(TAG, "BLE stopScan (results=${scanResultsTotal.get()} unique=${scanSeen.size})")
             try {
                 sc.stopScan(scanCallback)
             } catch (_: Exception) {
@@ -407,7 +680,10 @@ class RssiLocator(context: Context) {
     // ======================= 经典蓝牙搜索 =======================
 
     private val classicFallback = Runnable {
-        if (running && lastReadingAt == 0L && !classicStarted) startClassic()
+        if (running && lastReadingAt == 0L && !classicStarted) {
+            DiagLog.i("Classic", "no BLE reading after ${CLASSIC_FALLBACK_DELAY_MS}ms -> start classic discovery fallback")
+            startClassic()
+        }
     }
 
     private val classicRestart = Runnable { launchDiscovery() }
@@ -422,8 +698,10 @@ class RssiLocator(context: Context) {
                 false
             }
             if (discovering) {
+                DiagLog.i("Classic", "watchdog: discovery still in progress after ${CLASSIC_WATCHDOG_MS}ms (round=$classicRounds)")
                 main.postDelayed(this, CLASSIC_WATCHDOG_MS)
             } else {
+                DiagLog.w("Classic", "watchdog: not discovering after ${CLASSIC_WATCHDOG_MS}ms (round=$classicRounds foundAny=$classicFoundAny) -> restart discovery")
                 launchDiscovery()
             }
         }
@@ -432,17 +710,40 @@ class RssiLocator(context: Context) {
     private val classicReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
+                BluetoothAdapter.ACTION_DISCOVERY_STARTED -> {
+                    if (classicStarted) DiagLog.i("Classic", "ACTION_DISCOVERY_STARTED round=${classicRounds + 1}")
+                }
+
                 BluetoothDevice.ACTION_FOUND -> {
-                    val d = intent.bluetoothDeviceExtra()
+                    val d = intent.bluetoothDeviceExtra() ?: return
                     val rssi = intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt()
-                    if (d != null && rssi != Short.MIN_VALUE.toInt() && running &&
-                        d.address.equals(target?.address, ignoreCase = true)
-                    ) {
-                        onReading(SignalSource.CLASSIC, rssi)
+                    val isTarget = d.address.equals(target?.address, ignoreCase = true)
+                    val name = safeDeviceName(d)
+                    classicFoundAny++
+                    if (isTarget) {
+                        classicFoundTarget++
+                        DiagLog.i("Classic", "ACTION_FOUND TARGET addr=${d.address} rssi=$rssi name=\"${name.orEmpty()}\"")
+                        if (rssi != Short.MIN_VALUE.toInt() && running) {
+                            onReading(SignalSource.CLASSIC, rssi)
+                        }
+                    } else {
+                        val prev = classicSeen.putIfAbsent(d.address, name.orEmpty())
+                        if (prev == null && classicSeen.size <= MAX_LOGGED_CLASSIC) {
+                            DiagLog.i("Classic", "ACTION_FOUND other #${classicSeen.size} addr=${d.address} rssi=$rssi name=\"${name.orEmpty()}\"")
+                        } else if (prev == null && classicSeen.size == MAX_LOGGED_CLASSIC + 1) {
+                            DiagLog.i("Classic", "further classic devices suppressed (cap=$MAX_LOGGED_CLASSIC)")
+                        }
                     }
                 }
 
                 BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
+                    if (classicStarted) {
+                        DiagLog.i(
+                            "Classic",
+                            "ACTION_DISCOVERY_FINISHED round=$classicRounds foundAny=$classicFoundAny " +
+                                "foundTarget=$classicFoundTarget -> next round in ${CLASSIC_RETRY_DELAY_MS}ms",
+                        )
+                    }
                     if (running && classicStarted) {
                         main.removeCallbacks(classicRestart)
                         main.postDelayed(classicRestart, CLASSIC_RETRY_DELAY_MS)
@@ -456,26 +757,31 @@ class RssiLocator(context: Context) {
         val dev = target ?: return
         if (!running || classicStarted) return
         if (dev.kind == DeviceKind.LE) {
+            DiagLog.i("Classic", "skip classic scan: device kind is LE")
             _state.update { it.copy(classicStatus = SourceStatus.UNAVAILABLE) }
             return
         }
         if (manager?.adapter == null) {
+            DiagLog.w("Classic", "skip classic scan: adapter=null")
             _state.update { it.copy(classicStatus = SourceStatus.UNAVAILABLE) }
             return
         }
         if (!receiverRegistered) {
             val filter = IntentFilter().apply {
                 addAction(BluetoothDevice.ACTION_FOUND)
+                addAction(BluetoothAdapter.ACTION_DISCOVERY_STARTED)
                 addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
             }
             try {
                 ContextCompat.registerReceiver(app, classicReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
                 receiverRegistered = true
             } catch (e: Exception) {
+                DiagLog.w("Classic", "registerReceiver threw ${e.javaClass.simpleName}: ${e.message}")
                 Log.w(TAG, "registerReceiver failed", e)
             }
         }
         classicStarted = true
+        DiagLog.i("Classic", "starting classic discovery for ${dev.address} (target kind=${dev.kind})")
         _state.update { it.copy(classicStatus = SourceStatus.SEARCHING) }
         launchDiscovery()
     }
@@ -487,22 +793,33 @@ class RssiLocator(context: Context) {
         main.removeCallbacks(classicWatchdog)
         val adapter = manager?.adapter
         if (adapter == null) {
+            DiagLog.w("Classic", "launchDiscovery: adapter=null -> UNAVAILABLE")
             _state.update { it.copy(classicStatus = SourceStatus.UNAVAILABLE) }
             return
         }
+        val wasDiscovering = try {
+            adapter.isDiscovering
+        } catch (_: Exception) {
+            false
+        }
         val ok = try {
-            if (adapter.isDiscovering) adapter.cancelDiscovery()
+            if (wasDiscovering) adapter.cancelDiscovery()
             adapter.startDiscovery()
         } catch (e: Exception) {
+            DiagLog.w("Classic", "startDiscovery threw ${e.javaClass.simpleName}: ${e.message}")
             Log.w(TAG, "startDiscovery failed", e)
             false
         }
         if (ok) {
+            classicRounds++
             discoveryFailures = 0
+            DiagLog.i("Classic", "startDiscovery=true (round=$classicRounds, wasDiscovering=$wasDiscovering)")
             main.postDelayed(classicWatchdog, CLASSIC_WATCHDOG_MS)
         } else {
             discoveryFailures++
+            DiagLog.w("Classic", "startDiscovery=false (consecutive failure $discoveryFailures/$MAX_DISCOVERY_FAILURES)")
             if (discoveryFailures >= MAX_DISCOVERY_FAILURES) {
+                DiagLog.w("Classic", "too many discovery failures -> UNAVAILABLE")
                 // 权限被拒或机型限制：不再无限重试，明确显示这一路不可用
                 _state.update { it.copy(classicStatus = SourceStatus.UNAVAILABLE) }
             } else {
@@ -516,6 +833,7 @@ class RssiLocator(context: Context) {
         main.removeCallbacks(classicRestart)
         main.removeCallbacks(classicWatchdog)
         if (classicStarted) {
+            DiagLog.i("Classic", "stop classic discovery (rounds=$classicRounds foundAny=$classicFoundAny foundTarget=$classicFoundTarget)")
             classicStarted = false
             try {
                 manager?.adapter?.cancelDiscovery()
@@ -539,6 +857,15 @@ class RssiLocator(context: Context) {
         val now = SystemClock.elapsedRealtime()
         // BLE 广播在高刷新率下每秒可能上报几十次，这里统一限流，避免 UI 过度重组
         if (lastReadingAt != 0L && now - lastReadingAt < MIN_SAMPLE_GAP_MS) return
+        if (source != lastLoggedSource) {
+            lastLoggedSource = source
+            val elapsed = now - diagStartAt
+            DiagLog.i(
+                TAG,
+                "RSSI locked from $source: rssi=$rssi dBm (elapsed=${elapsed}ms, gattAttempts=$gattConnectAttempts, " +
+                    "advResults=${scanResultsTotal.get()}, classicRounds=$classicRounds)",
+            )
+        }
         val prev = _state.value
         val smooth: Float = if (prev.smooth == null || now - prev.lastUpdateAt > SMOOTH_RESET_GAP_MS) {
             rssi.toFloat()
@@ -587,6 +914,10 @@ class RssiLocator(context: Context) {
         const val CLASSIC_RETRY_DELAY_MS = 900L
         const val MAX_DISCOVERY_FAILURES = 5
         const val CLASSIC_WATCHDOG_MS = 16_000L
+        const val DIAG_TICK_MS = 5_000L
+        const val DIAG_HINT_AFTER_MS = 10_000L
+        const val MAX_LOGGED_ADVERTISERS = 40
+        const val MAX_LOGGED_CLASSIC = 20
         const val HISTORY_WINDOW_MS = 60_000L
         const val HISTORY_MAX = 240
         const val MIN_SAMPLE_GAP_MS = 120L
@@ -602,3 +933,79 @@ private fun Intent.bluetoothDeviceExtra(): BluetoothDevice? =
         @Suppress("DEPRECATION")
         getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
     }
+
+private fun gattStatusName(status: Int): String = when (status) {
+    0 -> "GATT_SUCCESS"
+    1 -> "GATT_INVALID_HANDLE"
+    2 -> "GATT_READ_NOT_PERMIT"
+    3 -> "GATT_WRITE_NOT_PERMIT"
+    4 -> "GATT_INVALID_PDU"
+    5 -> "GATT_INSUF_AUTHENTICATION"
+    6 -> "GATT_REQ_NOT_SUPPORTED"
+    7 -> "GATT_INVALID_OFFSET"
+    8 -> "GATT_INSUF_AUTHORIZATION"
+    10 -> "GATT_NOT_FOUND"
+    11 -> "GATT_NOT_LONG"
+    12 -> "GATT_INSUF_KEY_SIZE"
+    13 -> "GATT_INVALID_ATTR_LEN"
+    14 -> "GATT_INTERNAL_ERROR"
+    15 -> "GATT_INSUF_ENCRYPTION"
+    17 -> "GATT_INVALID_PARM"
+    34 -> "GATT_CONNECTION_CONGESTED"
+    133 -> "GATT_ERROR(0x85)"
+    257 -> "GATT_FAILURE"
+    else -> "STATUS_$status"
+}
+
+private fun profileStateName(state: Int): String = when (state) {
+    BluetoothProfile.STATE_DISCONNECTED -> "DISCONNECTED"
+    BluetoothProfile.STATE_CONNECTING -> "CONNECTING"
+    BluetoothProfile.STATE_CONNECTED -> "CONNECTED"
+    BluetoothProfile.STATE_DISCONNECTING -> "DISCONNECTING"
+    else -> "STATE_$state"
+}
+
+private fun deviceTypeName(type: Int): String = when (type) {
+    BluetoothDevice.DEVICE_TYPE_UNKNOWN -> "UNKNOWN"
+    BluetoothDevice.DEVICE_TYPE_CLASSIC -> "CLASSIC"
+    BluetoothDevice.DEVICE_TYPE_LE -> "LE"
+    BluetoothDevice.DEVICE_TYPE_DUAL -> "DUAL"
+    else -> "TYPE_$type"
+}
+
+private fun bondStateName(state: Int): String = when (state) {
+    BluetoothDevice.BOND_NONE -> "NONE"
+    BluetoothDevice.BOND_BONDING -> "BONDING"
+    BluetoothDevice.BOND_BONDED -> "BONDED"
+    else -> "BOND_$state"
+}
+
+private fun adapterStateName(state: Int): String = when (state) {
+    BluetoothAdapter.STATE_OFF -> "OFF"
+    BluetoothAdapter.STATE_TURNING_ON -> "TURNING_ON"
+    BluetoothAdapter.STATE_ON -> "ON"
+    BluetoothAdapter.STATE_TURNING_OFF -> "TURNING_OFF"
+    else -> "STATE_$state"
+}
+
+private fun scanFailureName(code: Int): String = when (code) {
+    1 -> "SCAN_FAILED_ALREADY_STARTED"
+    2 -> "SCAN_FAILED_APPLICATION_REGISTRATION_FAILED"
+    3 -> "SCAN_FAILED_INTERNAL_ERROR"
+    4 -> "SCAN_FAILED_FEATURE_UNSUPPORTED"
+    5 -> "SCAN_FAILED_OUT_OF_HARDWARE_RESOURCES"
+    6 -> "SCAN_FAILED_SCANNING_TOO_FREQUENTLY"
+    else -> "SCAN_FAILED_UNKNOWN"
+}
+
+private fun safeDeviceAddress(g: BluetoothGatt): String = try {
+    g.device?.address ?: "?"
+} catch (_: Exception) {
+    "?"
+}
+
+private fun safeDeviceName(d: BluetoothDevice): String? = try {
+    d.name
+} catch (_: Exception) {
+    null
+}

@@ -15,6 +15,7 @@ import com.eric.btradar.bt.TargetDevice
 import com.eric.btradar.ui.AboutContent
 import com.eric.btradar.ui.DeviceListContent
 import com.eric.btradar.ui.DonateContent
+import com.eric.btradar.ui.LogContent
 import com.eric.btradar.ui.PrivacyContent
 import com.eric.btradar.ui.RadarContent
 import com.eric.btradar.ui.theme.BtRadarTheme
@@ -192,12 +193,13 @@ class ScreenshotTest {
         compose.setContent {
             BtRadarTheme {
                 AboutContent(
-                    versionName = "1.1.4",
+                    versionName = "1.1.5",
                     languageLabel = "简体中文",
                     onBack = {},
                     onDonate = {},
                     onShare = {},
                     onPrivacy = {},
+                    onLogs = {},
                     onLanguage = {},
                 )
             }
@@ -236,5 +238,30 @@ class ScreenshotTest {
             }
         }
         shoot("08_privacy")
+    }
+
+    @Test
+    fun diagnosticLogPage() {
+        compose.mainClock.autoAdvance = false
+        val sample = listOf(
+            "17:30:58.120 I/Diag: app: version=1.1.5 (7) debuggable=false locale=zh-CN",
+            "17:30:58.121 I/Diag: device: Xiaomi Redmi K20 Pro (device=raphael) Android 11 (SDK 30)",
+            "17:30:58.122 I/Diag: permissions: ACCESS_FINE_LOCATION=granted",
+            "17:30:58.123 I/Diag: location: enabled=false gpsProvider=false networkProvider=false locationMode=0",
+            "17:30:58.124 W/Diag: ⚠ Android 11 及以下：定位权限=granted、系统定位开关=false；任一不满足时 BLE 扫描与经典蓝牙搜索都不会返回任何结果（常见无信号原因）",
+            "17:30:59.010 I/RssiLocator: ===== start locating =====",
+            "17:30:59.011 I/RssiLocator: target: name=\"iQOO TWS Air\" addr=28:A5:3F:14:44:4A kind=CLASSIC bonded=true",
+            "17:30:59.012 I/BtDeviceRepository: device state changed: btEnabled=true proxies=A2DP:ok,HEADSET:ok,LE_AUDIO:failed connected=28:A5:3F:14:44:4A[AUDIO,CALL]",
+            "17:30:59.020 I/RssiLocator: BLE startScan: mode=LOW_LATENCY reportDelay=0 filter=none",
+            "17:30:59.025 I/RssiLocator: GATT connect #1 -> addr=28:A5:3F:14:44:4A source=[direct classic address (LE probe)] transport=LE timeout=6000ms",
+            "17:31:04.030 I/DiagTick: t=5s gatt=CONNECTING[attempts=1 req=0 ok=0 fail=0 timeout=0] adv=SEARCHING[results=0 unique=0 addrMatch=0 nameMatch=0] classic=IDLE[rounds=0 foundAny=0]",
+            "17:31:10.040 W/DiagHint: 10 秒内没有任何 RSSI 读数：BLE 扫描与经典搜索都没有发现任何设备：优先检查系统定位开关/定位权限…",
+        ).joinToString("\n")
+        compose.setContent {
+            BtRadarTheme {
+                LogContent(logText = sample, onBack = {}, onShare = {}, onCopy = {}, onClear = {})
+            }
+        }
+        shoot("09_diagnostic_log")
     }
 }

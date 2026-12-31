@@ -38,12 +38,14 @@ import com.eric.btradar.bt.TargetDevice
 import com.eric.btradar.ui.AboutScreen
 import com.eric.btradar.ui.DeviceListScreen
 import com.eric.btradar.ui.DonateScreen
+import com.eric.btradar.ui.LogScreen
 import com.eric.btradar.ui.PrivacyScreen
 import com.eric.btradar.ui.RadarScreen
 import com.eric.btradar.ui.theme.Bg
 import com.eric.btradar.ui.theme.BtRadarTheme
 import com.eric.btradar.util.AppConfig
 import com.eric.btradar.util.AppLocale
+import com.eric.btradar.util.DiagLog
 
 class MainActivity : ComponentActivity() {
 
@@ -101,7 +103,7 @@ private fun readVersionName(context: Context): String = try {
 }
 
 /** 设备列表页之上打开的二级页面 */
-private enum class Overlay { ABOUT, DONATE, PRIVACY }
+private enum class Overlay { ABOUT, DONATE, PRIVACY, LOGS }
 
 /** 应用内的页面状态；depth 用于决定前进 / 后退的滑动方向 */
 private sealed interface Screen {
@@ -126,6 +128,10 @@ private sealed interface Screen {
     data object Privacy : Screen {
         override val depth = 2
     }
+
+    data object Logs : Screen {
+        override val depth = 2
+    }
 }
 
 @Composable
@@ -139,17 +145,26 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* 结果由设备列表页的轮询自动感知 */ }
+    ) { result ->
+        // 页面由设备列表页的轮询自动感知；这里只把结果写入诊断日志
+        DiagLog.i(
+            "App",
+            "permission result: " + result.entries.joinToString(", ") { "${it.key.substringAfterLast('.')}=${it.value}" } +
+                " (hasBtPermissions=${hasBtPermissions(context)})",
+        )
+    }
 
     val enableBluetoothLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
-    ) { /* 同上，蓝牙状态变化会被轮询感知 */ }
+    ) { result ->
+        DiagLog.i("App", "enable Bluetooth request finished: resultCode=${result.resultCode}, enabled=${vm.isBluetoothEnabled()}")
+    }
 
     BackHandler(enabled = overlay != null || selected != null) {
         when (overlay) {
             Overlay.ABOUT -> overlay = null
             Overlay.DONATE -> overlay = if (donateFromAbout) Overlay.ABOUT else null
-            Overlay.PRIVACY -> overlay = Overlay.ABOUT
+            Overlay.PRIVACY, Overlay.LOGS -> overlay = Overlay.ABOUT
             null -> vm.closeRadar()
         }
     }
@@ -158,6 +173,7 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
         overlay == Overlay.ABOUT -> Screen.About
         overlay == Overlay.DONATE -> Screen.Donate
         overlay == Overlay.PRIVACY -> Screen.Privacy
+        overlay == Overlay.LOGS -> Screen.Logs
         selected != null -> Screen.Radar(selected!!)
         else -> Screen.List
     }
@@ -206,6 +222,7 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
                     overlay = Overlay.DONATE
                 },
                 onPrivacy = { overlay = Overlay.PRIVACY },
+                onLogs = { overlay = Overlay.LOGS },
                 onSelectLanguage = { tag ->
                     AppLocale.setTag(context, tag)
                     onRecreate()
@@ -217,6 +234,8 @@ fun App(vm: MainViewModel, onRecreate: () -> Unit = {}) {
             )
 
             Screen.Privacy -> PrivacyScreen(onBack = { overlay = Overlay.ABOUT })
+
+            Screen.Logs -> LogScreen(onBack = { overlay = Overlay.ABOUT })
         }
     }
 }

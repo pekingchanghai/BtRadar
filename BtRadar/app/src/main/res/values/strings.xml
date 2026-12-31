@@ -102,6 +102,8 @@
     <string name="about_share_text">BtRadar — find Bluetooth devices by signal strength. Download: %1$s</string>
     <string name="about_privacy_title">Privacy policy</string>
     <string name="about_privacy_sub">No data collected, no network access</string>
+    <string name="about_log_title">Diagnostic log</string>
+    <string name="about_log_sub">Bluetooth states and scan events for troubleshooting</string>
     <string name="about_copyright">© 2026 Eric · Made independently</string>
     <string name="language_title">Language</string>
     <string name="language_system">Follow system</string>
@@ -126,4 +128,15 @@
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_updated">Last updated: December 31, 2026</string>
     <string name="privacy_body">Bluetooth Radar respects your privacy. The app does not request network access and never uploads, collects or shares any personal information.\n\nPermissions:\n• Nearby devices (Android 12+) / Location (Android 11 and below): required by the system to scan and read Bluetooth signal strength. It is never used to infer your location.\n• Vibration: haptic feedback that follows the beep rhythm.\n• Audio playback: used only to synthesize the beep on the phone speaker in real time. Nothing is recorded.\n\nOnly preferences such as the sound and vibration switches and the language choice are stored locally on the device, and they are removed when the app is uninstalled.\n\nBluetooth device names and addresses are kept in memory on this device for display only and never leave your phone.</string>
+
+    <!-- 诊断日志页 -->
+    <string name="log_title">Diagnostic log</string>
+    <string name="log_hint">Logs stay on this device and are never uploaded. When sharing, note that they may include names and addresses of nearby Bluetooth devices.</string>
+    <string name="log_empty">No log entries yet. Open a device\'s radar page once, then come back here.</string>
+    <string name="log_share">Share log</string>
+    <string name="log_copy">Copy</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_share_title">BtRadar diagnostic log</string>
+    <string name="log_copied">Log copied</string>
+    <string name="log_cleared">Log cleared</string>
 </resources>
